@@ -1,0 +1,17 @@
+{
+  "name": "better-token-saver",
+  "version": "0.1.2",
+  "description": "Explicit native-agent planning, implementation packages and independent reviews.",
+  "author": {"name": "Better Token Saver"},
+  "skills": "./skills/",
+  "requires_local_executor": true,
+  "interface": {
+    "displayName": "Better Token Saver",
+    "shortDescription": "Plan. Implement. Review.",
+    "longDescription": "Configure three model roles, plan referenced implementation packages, use isolated native agents, and require independent package and final reviews.",
+    "developerName": "Better Token Saver",
+    "category": "Productivity",
+    "capabilities": ["Read", "Write"],
+    "defaultPrompt": ["Use $bts-configure to configure my three model roles.", "Use $bts-plan to plan this change as referenced implementation packages."]
+  }
+}

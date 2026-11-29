@@ -1,0 +1,10 @@
+{
+  "name": "better-token-saver-local",
+  "interface": {"displayName": "Better Token Saver"},
+  "plugins": [{
+    "name": "better-token-saver",
+    "source": {"source": "local", "path": "./"},
+    "policy": {"installation": "AVAILABLE", "authentication": "ON_INSTALL"},
+    "category": "Productivity"
+  }]
+}

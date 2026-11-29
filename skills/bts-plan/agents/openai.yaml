@@ -1,0 +1,6 @@
+interface:
+  display_name: "BTS Plan"
+  short_description: "Plan referenced packages and independent reviews"
+  default_prompt: "Use $bts-plan to plan this change as referenced implementation packages."
+policy:
+  allow_implicit_invocation: false

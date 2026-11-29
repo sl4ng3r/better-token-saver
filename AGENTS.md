@@ -1,0 +1,113 @@
+# Better Token Saver (BTS)
+
+Projektwissen und verbindliche Arbeitshinweise, Stand 29. November 2026. Details: [README.md](README.md), [VALIDATION.md](VALIDATION.md) und die unten verlinkten Rollenverträge.
+
+## Identität und Auftrag
+
+- Projektname, Ordner und Plugin-ID bleiben **better-token-saver**. Die erwogene Umbenennung in `token-optimizer` wurde vom Nutzer ausdrücklich zurückgenommen.
+- GitHub-Ziel: `git@github.com:sl4ng3r/better-token-saver.git`; Web: https://github.com/sl4ng3r/better-token-saver. Ein Quellcode-Push ist keine Veröffentlichung im öffentlichen Plugin-Verzeichnis.
+- Aktuelle Paket-/Laufzeitversion: **0.1.2**. Keine Lizenz oder öffentliche Plugin-Freigabe wurde vereinbart.
+- Zuerst **Codex Desktop**, später **GitHub Copilot in VS Code und die Copilot Desktop-App**. Copilot ist noch nicht implementiert; keine vorhandene Copilot-CLI-Integration behaupten.
+- Der Nutzer verwendet die Desktop-App und braucht einfache Installationsschritte ohne vorausgesetzte separate CLI-Installation.
+
+## Produktentscheidungen
+
+Ein starker Planungsagent untersucht Auswirkungen und erstellt vollständige Pakete, die kleinere Umsetzungsmodelle ohne neue Architekturentscheidungen bearbeiten können. BTS startet ausschließlich auf ausdrücklichen Aufruf und überschreibt weder den eingebauten `/plan`-Befehl noch den nativen Berechtigungs-/Planmodus.
+
+Genau drei konfigurierbare Modellrollen: `planner`, `implementer`, `reviewer`. Alle Paketumsetzungen nutzen die Umsetzungsrolle; Paket- und Gesamtreviews nutzen dieselbe Review-Modellrolle, jeweils mit frischem Agenten/Kontext. Der Hauptchat koordiniert mit seinem Hostmodell; keine vierte BTS-Einstellung. Keine stillen Ersatzmodelle und keine erfundene Modellverfügbarkeit.
+
+| Skill | Zweck |
+|---|---|
+| `$bts-configure` | Drei Modelle, optionale Reasoning-Stufen, Parallelitätsgrenze und globale/Projekt-Vorgaben konfigurieren |
+| `$bts-plan` | Anforderungen klären, Repository untersuchen und Paketplan zur Nutzerfreigabe erstellen |
+| `$bts-status` | Lauf, Pakete, Tests, Reviews und Blockaden anzeigen |
+| `$bts-resume` | Genehmigten Lauf nach Zustandsprüfung fortsetzen |
+
+Die Skills sind ausdrücklich aufzurufen (`allow_implicit_invocation: false`). Slash-Auswahl und Namensqualifizierung sind hostabhängig; `$bts-…` ist der dokumentierte Codex-Aufruf.
+
+## Architektur und Einstiegspunkte
+
+Python **>=3.11**, Git **>=2.31**, macOS/Linux; Laufzeit ohne externe Python-Pakete, API-Schlüssel, eigene Modellaufrufe oder Serverdienst.
+
+| Bereich | Verantwortung |
+|---|---|
+| `plugin.json` | Kanonische portable Identität, Version und OpenAI-Erweiterung |
+| `.codex-plugin/plugin.json` | Kompatibilitätsmanifest im Quellcheckout; Version/Herausgeber konsistent halten |
+| `.agents/plugins/marketplace.json` | Repository-Marketplace `better-token-saver-local`; gehört nicht in die Upload-ZIP |
+| `skills/` | Vier explizite Skills; `agents/openai.yaml` enthält UI-/Aufruf-Metadaten |
+| [bts/core.py](bts/core.py) | Konfiguration, Planprüfung, Git-Snapshots, Laufzustände, Tests, Reviewnachweise und Patch-Übernahme |
+| [bts/cli.py](bts/cli.py) | JSON-Kommandos; Einstieg `scripts/bts.py`, ohne pip-Installation |
+| `references/` | [Koordinator](references/workflow.md), [Planung](references/planner.md), [Umsetzung](references/implementer.md), [Reviews](references/reviewer.md), [Formate](references/formats.md) |
+| `scripts/build_release.py` | Deterministisches Desktop-Archiv und lokale Metadaten-Vorabprüfung |
+
+Der Helfer steuert keine Modelle. Die Skills nutzen tatsächliche native Hostwerkzeuge für Spawn, Nachrichten, Warten und Worktrees. Kein stiller Ersatz durch verschachtelte CLI-Prozesse, API-Abrechnung oder neue normale Sidebar-Chats.
+
+## Ablauf und Übergabevertrag
+
+1. Planungsagent mit konfiguriertem Modell und frischem Kontext starten. Projektanweisungen, Einstiegspunkte, Aufrufer, Schnittstellen, Fehlerfälle, Datenhaltung, Tests und Deployment-Auswirkungen tatsächlich untersuchen; fachliche Unklarheiten rückfragen.
+2. Pakete enthalten Ziel/Abnahmebedingungen, Ausgangsrevision, relative Datei-/Symbolreferenzen mit exakten Ausschnitten und SHA-256, Auswirkungen, festgelegte Schritte, Schreib-/Testpfade, Prüfkommandos, Abhängigkeiten und Eskalationsbedingungen. Zeilennummern allein reichen nicht. Neue Dateien brauchen bestehende Architekturanker.
+3. Vollständigen Plan vorlegen und **explizite Nutzerfreigabe** abwarten. Im nativen Planmodus keine Umsetzung oder verbotenen Schreibzugriffe; BTS schaltet ihn nicht selbst um.
+4. Umsetzung nur aus sauberem Git-Stand mit vorhandenem Commit. Unabhängige Pakete in getrennten Worktrees, standardmäßig höchstens drei aktive BTS-Agenten, zusätzlich begrenzt durch den Host. Gemeinsame Schreib-/Lesebereiche und Ressourcen über Abhängigkeiten ordnen.
+5. Tests zuerst: geplante Regression muss aus dem vorgesehenen Grund scheitern, dann implementieren und erfolgreich testen. Danach neuer unabhängiger Reviewer mit Anforderungen, tatsächlichem Diff und Testnachweisen; keine Übernahme der Implementierer-Selbsteinschätzung.
+6. Bestätigte technische Fehler automatisch beheben und frisch prüfen; fachliche Entscheidungen zurückfragen. Drei fortschrittslose Korrekturversuche führen zur Diagnose/Blockade, nicht zu einer pauschalen Begrenzung aller Korrekturen auf drei Runden.
+7. Akzeptierte Pakete seriell integrieren, Integrationstests ausführen, neuen Gesamtreviewer für Originalanforderung und Zusammenspiel starten. Nach Korrekturen betroffene Pakete/Abhängigkeiten, Integrationstests und Gesamtreview erneuern.
+8. Nur den aktuell geprüften Gesamtpatch in den unveränderten ursprünglichen Checkout übernehmen. Ergebnis sind lokale Änderungen; neue Dateien bleiben untracked. Kein automatischer Commit, Stash, Reset, Push oder Deployment durch den BTS-Lauf.
+
+Technische Planänderungen dürfen freigegebene Produktentscheidungen und Abnahmebedingungen nicht ändern. Frühere Pläne werden archiviert und Integrationstest-/Gesamtreview-Freigaben invalidiert. Neue fachliche Anforderungen/Paketanzahlen brauchen eine neue Freigabe. Bei Korrektur integrierter Pakete bleiben alte Worktrees erhalten; abhängige Pakete werden auf aktualisierter Basis neu bearbeitet.
+
+## Worktrees, Sicherheit und Git
+
+- **Native Worktrees ausschließlich in Unteragenten anlegen**, auch den ersten Integrationsworktree. `create_worktree` kann den primären Ordner des aufrufenden Chats umstellen. Beim ersten Test passierte dies im Hauptchat; der Vertrag wurde anschließend korrigiert.
+- Originales Zielrepository und Run-ID in jeder Übergabe ausdrücklich mitgeben. Helfer immer mit `--repo <ursprünglicher-checkout>` aufrufen, auch wenn der Agent in einem anderen Worktree arbeitet. Nicht blind dem aktuellen Chatordner vertrauen.
+- `bts-smoke-integration/repo` ist ein Wegwerf-Testcheckout, **nicht der BTS-Quellcode**. Dieser Chat kann noch darauf zeigen. Projektänderungen gehören in den ursprünglichen `better-token-saver`-Checkout.
+- Native Worktree-Werkzeuge bevorzugen; CLI-Fallback nur bei fehlenden Hostwerkzeugen und autorisierter Aktion. Verwaltete Worktrees über die Host-Archivierung bereinigen; niemals veränderte Worktrees zwangsweise löschen. Der primäre Checkout kann gegen Archivierung geschützt sein.
+- Vor größeren Änderungen Git-Status lesen und Vorarbeiten bewahren. Für Arbeiten am BTS-Projekt Commits/Pushes nur bei ausdrücklichem Auftrag; die Freigabe zum Pushen dieses Quellrepositories erlaubt nicht, künftig Zielanwendungen automatisch zu pushen. Keine leeren Commits oder Force-Pushes.
+- Unabhängige Agentenidentitäten und aktuelle Digests beachten. Ein Review gilt nur für den geprüften Stand. Host-gemeldete Modellabweichungen blockieren; echte Beobachtungen nicht durch gewünschte Werte ersetzen.
+- Subagenten erben die Hostberechtigungen. Reviewer-Anweisungen sind keine eigene Betriebssystem-Schreibsperre. Der Helfer erkennt Quelländerungen im Review-Worktree, ist aber keine Sandbox gegen feindliche Agenten.
+- SIGINT/SIGTERM während Tests beenden und ernten die Test-Prozessgruppe vor Freigabe der Laufsperre. Nach SIGKILL/Stromausfall zusätzlich überlebende Prozesse und Arbeitsstände prüfen. Git-Submodule werden in v1 nicht unterstützt.
+- Keine superpowers-Workflows ohne ausdrücklichen Nutzerauftrag in der aktuellen Session. Kritisch und testgetrieben arbeiten. Keine Geheimnisse oder sachfremden privaten Dateien einchecken.
+
+## Konfiguration und Datenhaltung
+
+- Persönlich: `$XDG_CONFIG_HOME/better-token-saver/config.json`, sonst `~/.config/better-token-saver/config.json`. Projektüberschreibungen: `.bts/config.json`. Projektwerte überschreiben einzelne persönliche Werte; Herkunft und effektive Werte anzeigen. Nur BTS-eigene Einstellungen schreiben.
+- Konfiguration, Plan und Laufzustand verwenden `schema_version: 1`. Aktive Läufe speichern ihre Konfiguration; spätere Konfigurationsänderungen gelten für neue Läufe. Keine Modelle vorwählen, die nur im Test benutzt wurden.
+- Laufdaten des **Zielprojekts**: `.bts/runs/<id>/`, selbst ignoriert. Enthalten Plan-/Konfigurationssnapshots, Git-Baselines, Patches, Testlogs, Reviews und Ereignisse. Nicht einchecken oder ungefragt löschen.
+- Zustandsänderungen nutzen POSIX-Dateisperren und atomische Dateiersetzung. Testkommandos/Zustandsübergänge sind serialisiert; die Implementierungsarbeit kann parallel stattfinden. Git-Snapshots verwenden einen temporären Index und schreiben Objekte, keine Commits; Nutzerindex und HEAD bleiben erhalten.
+- Run-Status: `running`, `paused`, `blocked`, `needs_input`, `cancelled`, `completed`. Paketstatus: `pending`, `implementing`, `awaiting_review`, `changes_requested`, `accepted`, `integrated`. Wiederaufnahme prüft Verträge und Arbeitsstände; einen Blocker nicht bloß durch Statusänderung umgehen.
+- Tokenzahlen und aufgelöste Modelle bleiben unbekannt, wenn der Host sie nicht meldet. Teilwerte registrierter Unteragenten enthalten nicht den Koordinator. Mehr Agenten/Reviews können mehr Tokens verbrauchen; keine unbelegte Ersparnis versprechen.
+
+## Befehle, Tests und Abnahme
+
+Aus dem tatsächlichen Quellcheckout ausführen:
+
+```sh
+python3 -m unittest discover -v
+python3 scripts/bts.py --help
+python3 scripts/build_release.py
+python3 scripts/smoke_fixture.py
+docker compose config --quiet
+docker compose run --build --rm tests
+```
+
+`smoke_fixture.py` erzeugt nur ein isoliertes Drei-Paket-Testrepository mit synthetischem Ausgangscommit, startet keine Modelle und genehmigt keine Produktänderung. `bts.py` liefert JSON (`ok`, `data` beziehungsweise `error`) und passende Exitcodes. Befehlsgruppen: `config`, `plan`, `run`, `integration`, `package`, `review`, `agent`, `doctor`; `--repo` steht vor der Befehlsgruppe.
+
+Verifiziert für 0.1.2: **12 Paket-/CLI-Tests auf macOS**, **58 Tests im neu gebauten Python-3.11-Compose-Container**, isolierte Installation des entpackten Archivs mit dem appgebündelten Codex und unveränderter persönlicher Konfiguration. Frühere 0.1.0-Gesamtsuite: 53 Tests auch unter macOS/Python 3.14.4. GitHub-Actions-Matrix: macOS/Linux und Python 3.11/3.14; aktuellen Remote-Status am jeweiligen Commit prüfen.
+
+Nativer 0.1.0-Test: frischer Sol-Planer, zwei parallele Luna-Pakete, abhängiges drittes Luna-Paket, drei getrennte Sol-Paketreviews und frisches Sol-Gesamtreview; Integration und lokale Übernahme erfolgreich, HEAD/Index unverändert. Sol/Luna waren Testanforderungen, keine Nutzervorgaben; effektive Hostmodellnamen/Tokenverbrauch wurden nicht zusätzlich gemeldet. Eine unabhängige Simulation prüfte Gesamtreview-Korrektur, Invalidierung abhängiger Pakete und Erhalt unabhängiger Arbeit. Details: [VALIDATION.md](VALIDATION.md).
+
+## Installation, Releases und bekannte Uploadfehler
+
+- Desktop: **Plugins → Hinzufügen → Plugin-Archiv hochladen**, aktuelle ZIP `dist/better-token-saver-0.1.2.zip` wählen. Danach neuer Chat und `$bts-configure`. Nutzer braucht keine separate CLI-Installation.
+- Der Build erzeugt **genau ein** `.codex-plugin/plugin.json` direkt im Archivstamm, ohne äußeren Paketordner, zweiten Manifesttyp oder Marketplace-Katalog. Laufzeit, Skills, Referenzen und Dokumentation sind enthalten; Tests, Git-Historie, Caches und private lokale Dateien nicht.
+- `plugin.json` bleibt die kanonische portable Quelldefinition. Der Build generiert daraus das einzelne Codex-Uploadmanifest. Der Repository-Marketplace bleibt für Git-/lokale Quellen im Checkout. Source-Version, Kompatibilitätsmanifest und `bts/__init__.py` konsistent halten.
+- Pflichtfelder umfassen **`author.name` und `interface.developerName`**; beide derzeit `Better Token Saver`. `requires_local_executor: true` kennzeichnet die lokale Desktop-Laufzeit. Metadaten-Vorabprüfung vor dem Überschreiben eines Releases ausführen; sie ersetzt nicht den entfernten Uploadvalidator.
+- 0.1.0: Nutzer-Upload meldete `Expected a single plugin archive`; der erfolgreiche CLI-Test hatte diesen Weg nicht abgedeckt. 0.1.1 beseitigte die Strukturmeldung, scheiterte danach am fehlenden `interface.developerName`. 0.1.2 ergänzt beide Herausgeberfelder und Build-Regressionen.
+- **Erfolgreiche Annahme von 0.1.2 im persönlichen Desktop-Upload ist noch nicht bestätigt.** Strukturtests und lokale Loader-Installation nicht als erfolgreiche GUI-Abnahme darstellen. Desktop-Computer-Use-Zugriff auf Codex wurde durch die Tool-Sicherheitsgrenze verweigert; nicht umgehen.
+- ZIP-Updates manuell am bestehenden Plugin über „Neue Version hochladen“, soweit angeboten; danach neuen Chat verwenden. Quelländerungen aktualisieren installierte Pakete nicht automatisch. Einstellungen liegen außerhalb des Pakets. GitHub-Quellcode allein erzeugt keine automatische Synchronisierung; die passende Marketplace-/Workspace-Quelle muss eingerichtet sein.
+- `dist/` enthält ignorierte ZIPs und lokale Prüfberichte. Bereits erzeugte/installierte Archive ändern sich durch Dokumentationsänderungen nicht automatisch. Für ein neues Release neu bauen und prüfen; keine öffentliche Plugin-Veröffentlichung behaupten.
+
+## Dienste und Deployment
+
+BTS ist vom Nutzer ausdrücklich als **lokales Plugin** von Compose-/Deploy-Cockpit-Pflichten ausgenommen. Keine Serverdienste, Datenbank, Ports, Healthchecks, Servicevolumes oder Login-Proxy-Authentifizierung nötig. Compose enthält ausschließlich einen beendbaren Testdienst (`restart: "no"`, ohne Laufzeitnetzwerk); nach Tests den Abschlusszustand prüfen. `.env.example` enthält keine Geheimnisse.
+
+Die Ausnahme gilt nicht für die von BTS bearbeiteten Anwendungen: deren Compose-, Cockpit-, Datenhaltungs-, Migrations- und Authentifizierungsverträge müssen in Planung/Tests berücksichtigt werden. Wenn eine Zielanwendung Authentifizierung benötigt, den vom Nutzer/Projekt benannten Login-Proxy-Integrationsvertrag **vollständig vor Planung und Umsetzung** lesen.

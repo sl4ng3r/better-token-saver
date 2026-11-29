@@ -1,0 +1,15 @@
+---
+name: bts-resume
+description: Explicitly resume a previously approved Better Token Saver run after checking its saved plan, worktrees, tests and review state.
+---
+
+# Resume BTS
+
+Read [the coordinator workflow](../../references/workflow.md). Locate the helper relative to this skill at `../../scripts/bts.py`.
+
+1. Inspect `run status`, select the requested run and execute `run check --run <id>`. Never reconstruct approval or passing reviews from memory. Saved plan and config hashes, original HEAD and current worktrees must match the recorded state.
+2. A completed or cancelled run cannot resume. If source/worktree checks fail, preserve all work, diagnose the specific inconsistency, and don't reset, stash, overwrite or force-apply. An unexpected commit/branch change needs diagnosis before continuing.
+3. Resuming an approved plan is authorized by this explicit request. For `paused`, `blocked` or `needs_input`, resolve the recorded reason first. Relay outstanding business decisions to the user; elapsed time isn't an answer. A model mismatch must be resolved by using the configured model; changing the configured model requires a new run/config snapshot.
+4. When resolved, use `run set-status --run <id> --status running --reason <actual-resolution>`. This changes state only; it is not proof a blocker was fixed. Recheck the workspaces. For a lost implementation thread use a fresh configured worker and `package replace-worker`, retaining the same package workspace. For a lost or mutating reviewer, use `review abandon` and a new review agent/worktree.
+5. Continue unfinished work through the approved-plan coordinator workflow. Do not redo accepted work unless an upstream correction invalidates it. Every new review uses a fresh agent/context; never reuse an implementer as a reviewer. Re-run tests when code changed or prior execution was interrupted.
+6. Before final application repeat current integration verification and ensure the passing overall review matches that exact code digest. Never bypass a failed check or mark partial work completed.

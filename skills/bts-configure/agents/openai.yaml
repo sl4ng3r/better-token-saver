@@ -1,0 +1,6 @@
+interface:
+  display_name: "BTS Configure"
+  short_description: "Configure three model roles and project overrides"
+  default_prompt: "Use $bts-configure to configure my planning, implementation and review models."
+policy:
+  allow_implicit_invocation: false

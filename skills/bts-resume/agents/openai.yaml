@@ -1,0 +1,6 @@
+interface:
+  display_name: "BTS Resume"
+  short_description: "Safely continue an approved BTS implementation"
+  default_prompt: "Use $bts-resume to check and continue my approved BTS run."
+policy:
+  allow_implicit_invocation: false

@@ -1,0 +1,9 @@
+{
+  "schema_version": 1,
+  "models": {
+    "planner": {"model": "CHOOSE_AVAILABLE_PLANNER_MODEL", "reasoning_effort": "high"},
+    "implementer": {"model": "CHOOSE_AVAILABLE_IMPLEMENTER_MODEL"},
+    "reviewer": {"model": "CHOOSE_AVAILABLE_REVIEWER_MODEL", "reasoning_effort": "high"}
+  },
+  "max_parallel_agents": 3
+}

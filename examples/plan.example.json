@@ -1,0 +1,27 @@
+{
+  "schema_version": 1,
+  "title": "Example: validate an empty input",
+  "request": "Return the existing validation error for empty parser input.",
+  "base_revision": "REPLACE_WITH_FULL_TARGET_HEAD",
+  "acceptance_criteria": ["Empty input returns the existing validation error.", "Valid input keeps its current behavior."],
+  "decisions": ["Reuse the existing public validation error type and API."],
+  "assumptions": [],
+  "risks": ["Inspect all parser callers for exception handling."],
+  "project_rules": ["AGENTS.md"],
+  "integration_tests": [{"id": "suite", "argv": ["python3", "-m", "unittest", "discover", "-s", "tests"], "cwd": ".", "timeout_seconds": 300}],
+  "packages": [{
+    "id": "P1",
+    "title": "Handle empty parser input",
+    "objective": "Apply the existing validation contract before indexing input.",
+    "acceptance_criteria": ["Empty input returns the existing validation error.", "Valid input keeps its current behavior."],
+    "depends_on": [],
+    "write_paths": ["src/parser.py", "tests/test_parser.py"],
+    "test_paths": ["tests/test_parser.py"],
+    "exclusive_resources": [],
+    "references": [{"path": "src/parser.py", "symbol": "parse", "excerpt": "REPLACE_WITH_REAL_EXCERPT", "sha256": "REPLACE_WITH_REAL_RAW_FILE_SHA256"}],
+    "impacts": [{"path": "src/parser.py", "symbol": "parse", "reason": "Public empty-input behavior."}, {"path": "tests/test_parser.py", "symbol": "ParserTest", "reason": "Regression coverage and existing valid-input examples."}],
+    "implementation_steps": ["Add the specified empty-input regression test first.", "Use the existing empty-input guard before indexing.", "Run focused parser checks and the full suite."],
+    "tests": [{"id": "parser", "argv": ["python3", "-m", "unittest", "discover", "-s", "tests", "-p", "test_parser.py"], "cwd": ".", "timeout_seconds": 120}],
+    "escalation_conditions": ["The existing error contract contradicts the requested behavior."]
+  }]
+}
