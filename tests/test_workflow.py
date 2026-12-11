@@ -50,6 +50,30 @@ class WorkflowTests(RepositoryTest):
             self.start()
         self.assertEqual((self.root / "mine.txt").read_text(), "do not touch")
 
+    def test_model_configuration_alone_cannot_start_package_work(self):
+        missing_packages = self.plan()
+        del missing_packages["packages"]
+        empty_packages = self.plan()
+        empty_packages["packages"] = []
+        for plan, approved in ((self.plan(), False), (missing_packages, True), (empty_packages, True)):
+            with self.subTest(approved=approved, packages=plan.get("packages")):
+                with self.assertRaises(BTSError):
+                    start_run(self.root, plan, self.config, approved=approved)
+                self.assertFalse((self.root / ".bts/runs").exists())
+        self.assertEqual(git(self.root, "status", "--porcelain"), "")
+
+    def test_worker_assignment_requires_existing_run_and_planned_package(self):
+        with self.assertRaises(BTSError):
+            begin_package(self.root, "0" * 16, "P1", self.root, "worker", "test-worker")
+        run = self.start()
+        bind_integration(self.root, run["id"], self.worktree("integration"))
+        worker = self.worktree("worker")
+        before = load_run(self.root, run["id"])
+        with self.assertRaisesRegex(BTSError, "Unknown package"):
+            begin_package(self.root, run["id"], "UNPLANNED", worker, "worker", "test-worker")
+        self.assertEqual(load_run(self.root, run["id"]), before)
+        self.assertEqual(git(worker, "status", "--porcelain"), "")
+
     def test_run_metadata_is_ignored_and_corruption_is_detected(self):
         run = self.start()
         self.assertEqual(git(self.root, "status", "--porcelain"), "")

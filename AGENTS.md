@@ -1,12 +1,12 @@
 # Better Token Saver (BTS)
 
-Projektwissen und verbindliche Arbeitshinweise, Stand 29. November 2026. Details: [README.md](README.md), [VALIDATION.md](VALIDATION.md) und die unten verlinkten Rollenverträge.
+Projektwissen und verbindliche Arbeitshinweise, Stand 11. Dezember 2026. Details: [README.md](README.md), [VALIDATION.md](VALIDATION.md) und die unten verlinkten Rollenverträge.
 
 ## Identität und Auftrag
 
 - Projektname, Ordner und Plugin-ID bleiben **better-token-saver**. Die erwogene Umbenennung in `token-optimizer` wurde vom Nutzer ausdrücklich zurückgenommen.
 - GitHub-Ziel: `git@github.com:sl4ng3r/better-token-saver.git`; Web: https://github.com/sl4ng3r/better-token-saver. Ein Quellcode-Push ist keine Veröffentlichung im öffentlichen Plugin-Verzeichnis.
-- Aktuelle Paket-/Laufzeitversion: **0.1.2**. Keine Lizenz oder öffentliche Plugin-Freigabe wurde vereinbart.
+- Aktuelle Paket-/Laufzeitversion: **0.1.8**. Keine Lizenz oder öffentliche Plugin-Freigabe wurde vereinbart.
 - Zuerst **Codex Desktop**, später **GitHub Copilot in VS Code und die Copilot Desktop-App**. Copilot ist noch nicht implementiert; keine vorhandene Copilot-CLI-Integration behaupten.
 - Der Nutzer verwendet die Desktop-App und braucht einfache Installationsschritte ohne vorausgesetzte separate CLI-Installation.
 
@@ -44,6 +44,10 @@ Der Helfer steuert keine Modelle. Die Skills nutzen tatsächliche native Hostwer
 
 ## Ablauf und Übergabevertrag
 
+- Ab 0.1.8 ist die Umsetzungsrolle ausschließlich für konkrete Arbeitspakete eines vollständigen freigegebenen Paketplans reserviert. Vor jedem Spawn/Neuauftrag Originalrepo, freigegebenen Lauf, Paket-ID, aktuellen Status/Referenzen/Abhängigkeiten und kompletten Paketkontext prüfen, auch bei initialem Integrationssetup und Ersatzagenten/Korrekturen. Keine Umsetzungsagenten für offene Analyse, Planerstellung oder normale Folgeaufgaben. Configure/Status aktivieren keine Agenten; die Modellwahl ist kein Standard für gewöhnliche Chat-Aufgaben. Ohne passenden Paketplan planen lassen, keine Freigabe erfinden. Normales Codex-Delegationsverhalten außerhalb BTS bleibt Sache des Hosts.
+
+- Ab 0.1.7 bleibt die Planung bei Zwischenfragen, Screenshots und zusätzlichen Informationen aktiv: kurz antworten, relevante Fakten an denselben Planer weitergeben, dann ohne erneutes „weiter“ mit offener Analyse fortfahren. Rückfragen über native Dialoge mit sinnvollen Alternativen und begründeter Empfehlung zuerst; echte Antworten abwarten, asynchrone Formulare nicht durch sofortigen Turnabschluss schließen. Nur expliziter Stopp/Aufgabenwechsel, konkrete notwendige Blockade oder vollständiger Plan zur Freigabe beenden/unterbrechen die Planung. Planmodus-Schreibverbote und Umsetzungsfreigabe bleiben verbindlich.
+
 1. Planungsagent mit konfiguriertem Modell und frischem Kontext starten. Projektanweisungen, Einstiegspunkte, Aufrufer, Schnittstellen, Fehlerfälle, Datenhaltung, Tests und Deployment-Auswirkungen tatsächlich untersuchen; fachliche Unklarheiten rückfragen.
 2. Pakete enthalten Ziel/Abnahmebedingungen, Ausgangsrevision, relative Datei-/Symbolreferenzen mit exakten Ausschnitten und SHA-256, Auswirkungen, festgelegte Schritte, Schreib-/Testpfade, Prüfkommandos, Abhängigkeiten und Eskalationsbedingungen. Zeilennummern allein reichen nicht. Neue Dateien brauchen bestehende Architekturanker.
 3. Vollständigen Plan vorlegen und **explizite Nutzerfreigabe** abwarten. Im nativen Planmodus keine Umsetzung oder verbotenen Schreibzugriffe; BTS schaltet ihn nicht selbst um.
@@ -69,6 +73,8 @@ Technische Planänderungen dürfen freigegebene Produktentscheidungen und Abnahm
 
 ## Konfiguration und Datenhaltung
 
+- Configure ab 0.1.4: Ohne Einstellungen direkt Modell → Reasoning je Rolle. Bei vorhandenen (auch teilweisen) Einstellungen zuerst global/projektspezifisch wählen, dann alle drei Rollen besuchen: Behalten (vorausgewählt) oder Ändern; nur Ändern führt zur Modell-/Reasoning-Auswahl. Fehlende Rollen direkt einrichten. Global bezieht sich auf persönliche Werte, Projekt auf effektive Werte mit Herkunft. Behalten bewahrt Projektvererbung; alle behalten führt zu keinem Schreibzugriff. Jede Frage braucht eine echte Antwort.
+
 - Persönlich: `$XDG_CONFIG_HOME/better-token-saver/config.json`, sonst `~/.config/better-token-saver/config.json`. Projektüberschreibungen: `.bts/config.json`. Projektwerte überschreiben einzelne persönliche Werte; Herkunft und effektive Werte anzeigen. Nur BTS-eigene Einstellungen schreiben.
 - Konfiguration, Plan und Laufzustand verwenden `schema_version: 1`. Aktive Läufe speichern ihre Konfiguration; spätere Konfigurationsänderungen gelten für neue Läufe. Keine Modelle vorwählen, die nur im Test benutzt wurden.
 - Laufdaten des **Zielprojekts**: `.bts/runs/<id>/`, selbst ignoriert. Enthalten Plan-/Konfigurationssnapshots, Git-Baselines, Patches, Testlogs, Reviews und Ereignisse. Nicht einchecken oder ungefragt löschen.
@@ -93,16 +99,22 @@ docker compose run --build --rm tests
 
 Verifiziert für 0.1.2: **12 Paket-/CLI-Tests auf macOS**, **58 Tests im neu gebauten Python-3.11-Compose-Container**, isolierte Installation des entpackten Archivs mit dem appgebündelten Codex und unveränderter persönlicher Konfiguration. Frühere 0.1.0-Gesamtsuite: 53 Tests auch unter macOS/Python 3.14.4. GitHub-Actions-Matrix: macOS/Linux und Python 3.11/3.14; aktuellen Remote-Status am jeweiligen Commit prüfen.
 
+Gezielter nativer Modelltest am 29. November: persönliche Umsetzungsrolle `gpt-6-luna`/`high` wurde mit frischem Kontext gestartet, Hauptchat `gpt-6.1-sol`/`high`. Zugeordnete Host-Session-/`turn_context`-Metadaten bestätigen tatsächlich unterschiedliche Modellwerte und das angeforderte Effort; kein Schluss allein aus Spawn-Argument oder Worker-Selbstauskunft. Drei Red-/Green-Fälle, unabhängiger erneuter Green-Lauf und drei Modellschutztests bestanden. Kein kompletter BTS-Workflow-Test; Details in VALIDATION.md und lokal ignoriertem `dist/model-dispatch-check-2026-11-29.json`.
+
 Nativer 0.1.0-Test: frischer Sol-Planer, zwei parallele Luna-Pakete, abhängiges drittes Luna-Paket, drei getrennte Sol-Paketreviews und frisches Sol-Gesamtreview; Integration und lokale Übernahme erfolgreich, HEAD/Index unverändert. Sol/Luna waren Testanforderungen, keine Nutzervorgaben; effektive Hostmodellnamen/Tokenverbrauch wurden nicht zusätzlich gemeldet. Eine unabhängige Simulation prüfte Gesamtreview-Korrektur, Invalidierung abhängiger Pakete und Erhalt unabhängiger Arbeit. Details: [VALIDATION.md](VALIDATION.md).
 
 ## Installation, Releases und bekannte Uploadfehler
 
-- Desktop: **Plugins → Hinzufügen → Plugin-Archiv hochladen**, aktuelle ZIP `dist/better-token-saver-0.1.2.zip` wählen. Danach neuer Chat und `$bts-configure`. Nutzer braucht keine separate CLI-Installation.
+- Lokale Installation über den appgebündelten Helfer aktualisieren: `better-token-saver@better-token-saver-local`; anschließend aktuelle Version und genau eine installierte/aktivierte BTS-Identität mit `plugin list` sowie installierte Skills/Referenzen gegen die Quelle prüfen. Sichtbares Planungs-/Dialogverhalten nach Neustart separat praktisch bestätigen. Abnahme 0.1.8: 60 Compose-Tests inklusive zwei Paketaktivierungs-Regressionen, vier Skill-Strukturprüfungen, Compose-Konfiguration und Paketbuild bestanden; kein Nachweis einer globalen Host-Agentensperre.
+
+- Lokale Installation ab 0.1.5: **ein** zentral registrierter Repository-Marketplace `better-token-saver-local`, Quelle ursprünglicher Quellcheckout, Anzeigename **BTS Lokal (Entwicklung)**. Plugin-Anzeigename ab 0.1.6 wieder **Better Token Saver**, ID unverändert; die lokale Herkunft wird ausschließlich über den Marketplace gekennzeichnet. Registrierung mit dem App-Helfer `/Applications/ChatGPT.app/Contents/Resources/codex-cli/bin/codex plugin marketplace add <Quellcheckout>`. Der zusätzlich angelegte persönliche Marketplace `bts-personal-local` wurde entfernt; Sicherung `~/.agents/plugins/marketplace.bts-backup-20261129.json`. Keinen zweiten persönlichen Eintrag für dieselbe Quelle anlegen. `plugin list --available --json` zeigt innerhalb und außerhalb des Projekts genau eine BTS-Identität. Die vom Nutzer gelöschte frühere ZIP-Account-Version nicht erneut installieren. Host-Caches nicht manuell bearbeiten; Anzeige nach Neustart prüfen.
+
+- Desktop: **Plugins → Hinzufügen → Plugin-Archiv hochladen**, aktuelle ZIP `dist/better-token-saver-0.1.8.zip` wählen. Danach neuer Chat und `$bts-configure`. Nutzer braucht keine separate CLI-Installation.
 - Der Build erzeugt **genau ein** `.codex-plugin/plugin.json` direkt im Archivstamm, ohne äußeren Paketordner, zweiten Manifesttyp oder Marketplace-Katalog. Laufzeit, Skills, Referenzen und Dokumentation sind enthalten; Tests, Git-Historie, Caches und private lokale Dateien nicht.
 - `plugin.json` bleibt die kanonische portable Quelldefinition. Der Build generiert daraus das einzelne Codex-Uploadmanifest. Der Repository-Marketplace bleibt für Git-/lokale Quellen im Checkout. Source-Version, Kompatibilitätsmanifest und `bts/__init__.py` konsistent halten.
 - Pflichtfelder umfassen **`author.name` und `interface.developerName`**; beide derzeit `Better Token Saver`. `requires_local_executor: true` kennzeichnet die lokale Desktop-Laufzeit. Metadaten-Vorabprüfung vor dem Überschreiben eines Releases ausführen; sie ersetzt nicht den entfernten Uploadvalidator.
 - 0.1.0: Nutzer-Upload meldete `Expected a single plugin archive`; der erfolgreiche CLI-Test hatte diesen Weg nicht abgedeckt. 0.1.1 beseitigte die Strukturmeldung, scheiterte danach am fehlenden `interface.developerName`. 0.1.2 ergänzt beide Herausgeberfelder und Build-Regressionen.
-- **Erfolgreiche Annahme von 0.1.2 im persönlichen Desktop-Upload ist noch nicht bestätigt.** Strukturtests und lokale Loader-Installation nicht als erfolgreiche GUI-Abnahme darstellen. Desktop-Computer-Use-Zugriff auf Codex wurde durch die Tool-Sicherheitsgrenze verweigert; nicht umgehen.
+- Nutzer hat die erfolgreiche Desktop-Installation von **0.1.2** bestätigt. **0.1.3** korrigiert den Configure-Dialog: je Rolle zuerst Modell aus Hostkatalog/Spawn-Vertrag, danach Reasoning-Stufe, anschließend nächste Rolle; persönliche Einstellungen als Standard, keine Aktivierungsfrage; asynchrone Fragen bis zur Antwort offen halten oder persistente Chatfrage verwenden. Vor Antworten keine Speicherung/Erfolgsmeldung. Die neue Dialogführung braucht weiterhin einen tatsächlichen Desktop-Test. Desktop-Computer-Use-Zugriff auf Codex wurde durch die Tool-Sicherheitsgrenze verweigert; nicht umgehen.
 - ZIP-Updates manuell am bestehenden Plugin über „Neue Version hochladen“, soweit angeboten; danach neuen Chat verwenden. Quelländerungen aktualisieren installierte Pakete nicht automatisch. Einstellungen liegen außerhalb des Pakets. GitHub-Quellcode allein erzeugt keine automatische Synchronisierung; die passende Marketplace-/Workspace-Quelle muss eingerichtet sein.
 - `dist/` enthält ignorierte ZIPs und lokale Prüfberichte. Bereits erzeugte/installierte Archive ändern sich durch Dokumentationsänderungen nicht automatisch. Für ein neues Release neu bauen und prüfen; keine öffentliche Plugin-Veröffentlichung behaupten.
 

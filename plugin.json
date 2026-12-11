@@ -1,10 +1,18 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "better-token-saver",
-  "version": "0.1.2",
+  "version": "0.1.8",
   "description": "Explicit Codex workflows for referenced implementation packages, three model roles, and independent package and overall reviews.",
-  "author": {"name": "Better Token Saver"},
-  "keywords": ["codex", "planning", "subagents", "review", "workflow"],
+  "author": {
+    "name": "Better Token Saver"
+  },
+  "keywords": [
+    "codex",
+    "planning",
+    "subagents",
+    "review",
+    "workflow"
+  ],
   "extensions": {
     "com.openai": {
       "requires_local_executor": true,
@@ -14,8 +22,14 @@
         "longDescription": "An explicit local workflow with configurable planning, implementation and review models, test-first implementation packages, isolated worktrees, and independent final review.",
         "developerName": "Better Token Saver",
         "category": "Productivity",
-        "capabilities": ["Read", "Write"],
-        "defaultPrompt": ["Use $bts-configure to configure my three model roles.", "Use $bts-plan to plan this change as referenced implementation packages."]
+        "capabilities": [
+          "Read",
+          "Write"
+        ],
+        "defaultPrompt": [
+          "Use $bts-configure to configure my three model roles.",
+          "Use $bts-plan to plan this change as referenced implementation packages."
+        ]
       }
     }
   }

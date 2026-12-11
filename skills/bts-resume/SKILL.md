@@ -7,6 +7,8 @@ description: Explicitly resume a previously approved Better Token Saver run afte
 
 Read [the coordinator workflow](../../references/workflow.md). Locate the helper relative to this skill at `../../scripts/bts.py`.
 
+Resume only concrete unfinished work packages from the requested saved approved plan. Before starting or replacing any implementation agent, apply the [implementation activation gate](../../references/workflow.md#implementation-agents-are-only-for-approved-work-packages). If no suitable approved package plan exists, explain that `$bts-plan` is needed; do not invent one, infer approval from this command, or delegate the new task directly to the configured implementation model.
+
 1. Inspect `run status`, select the requested run and execute `run check --run <id>`. Never reconstruct approval or passing reviews from memory. Saved plan and config hashes, original HEAD and current worktrees must match the recorded state.
 2. A completed or cancelled run cannot resume. If source/worktree checks fail, preserve all work, diagnose the specific inconsistency, and don't reset, stash, overwrite or force-apply. An unexpected commit/branch change needs diagnosis before continuing.
 3. Resuming an approved plan is authorized by this explicit request. For `paused`, `blocked` or `needs_input`, resolve the recorded reason first. Relay outstanding business decisions to the user; elapsed time isn't an answer. A model mismatch must be resolved by using the configured model; changing the configured model requires a new run/config snapshot.

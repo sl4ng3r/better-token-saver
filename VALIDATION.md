@@ -2,6 +2,22 @@
 
 Stand: 28. November 2026. Lokale Entwicklung auf macOS mit Python 3.14.4, Git 2.53.0 und Codex CLI 0.171.0-alpha.13.2. Der optionale Compose-Test verwendet Python 3.11 auf Linux.
 
+## Begrenzung der Umsetzungsrolle 0.1.8 (11. Dezember)
+
+Der Nutzer vermutet, dass das konfigurierte kleinere Umsetzungsmodell teils bei gewöhnlichen Aufgaben startet; dafür liegt noch kein konkreter Ablaufnachweis vor. Die neue Regel reserviert BTS-Umsetzungsagenten für konkrete Arbeitspakete eines vollständigen freigegebenen Plans. Vor jedem Dispatch sind Originalrepo, freigegebener Lauf, Paket-ID, Status und Paketkontext zu prüfen. Dies umfasst frühes Integrationssetup, Ersatzagenten und Korrekturen. Configure und Status bleiben ohne Agentenstart; allgemeine Aufgaben und Planerstellung verwenden die BTS-Umsetzungsrolle nicht. Resume benötigt einen passenden vorhandenen freigegebenen Paketplan.
+
+Die Python-Laufzeit prüft bereits explizite Freigabe, gültige nichtleere Paketpläne und Paketzuordnung. Die Anpassung verschärft die Skill-/Agentenaufträge vor dem nativen Spawn; sie ist keine neue globale Sperre für beliebige Host-Agenten. Reales Desktop-Verhalten nach normalen Folgeaufträgen muss noch praktisch geprüft werden.
+
+60 Tests bestanden im neu gebauten Compose-Testcontainer (Python 3.11), einschließlich zwei neuer Regressionstests: Modellkonfiguration ohne gültigen freigegebenen Paketplan erzeugt keinen Lauf; fehlender Lauf oder unbekannte Paketzuordnung registriert keinen Worker. Die zwei Tests bestanden zusätzlich auf macOS. Alle vier Skills bestanden den offiziellen Strukturvalidator; Compose-Konfiguration, Paketbuild und Diff-Formatprüfung ebenfalls erfolgreich. Diese Nachweise prüfen Helfer und Paket, nicht die tatsächlichen Entscheidungen des Hostmodells bei beliebigen Chat-Nachrichten.
+
+## Native Prüfung der Modellauswahl am 29. November
+
+Gezielter Dispatch-Test mit der tatsächlich wirksamen persönlichen Konfiguration: Umsetzung `gpt-6-luna`, Reasoning `high`; Hauptchat `gpt-6.1-sol`, ebenfalls `high`. Ein frischer nativer Unteragent ohne übernommene Historie bearbeitete ausschließlich ein temporäres Testrepository. Drei zuerst fehlschlagende Verhaltenstests für `increment(value)` wurden nach minimaler Umsetzung erfolgreich; der Hauptchat führte die drei Tests unabhängig erneut erfolgreich aus. HEAD und Index des Fixtures blieben unverändert. Dies war kein vollständiger BTS-Planungs-/Review-/Integrationslauf.
+
+Der Host protokolliert im `turn_context` des Unteragenten `01a2289b-ae01-7dc1-897f-591053eb70a2` ausdrücklich **`gpt-6-luna` und `high`**. Die Session-Metadaten verbinden ihn über `parent_thread_id` mit diesem Hauptchat; dessen aktueller `turn_context` nennt **`gpt-6.1-sol` und `high`**. Das ist zusätzliche Host-Evidenz neben dem angeforderten Spawn-Argument. Die Selbstauskunft des Workers blieb korrekt „unknown“, da ihm diese Host-Metadaten nicht vorlagen. Gelesen wurden nur die gezielt zugeordneten Session-Metadaten/Turn-Kontexte, keine fremden Chat-Inhalte oder Zugangsdaten.
+
+Drei bestehende automatisierte Modellschutztests bestanden zusätzlich: falsches Umsetzungsmodell wird abgewiesen, eine gemeldete Modellabweichung blockiert den Lauf und Wiederaufnahme umgeht sie nicht. Bericht mit Test- und Host-Belegen: lokale, ignorierte Datei `dist/model-dispatch-check-2026-11-29.json`. Persönliche Konfiguration und produktive Projekte wurden nicht verändert. Der Test bestätigt die separate Modellauswahl in diesem Hostlauf; künftige Hoständerungen und andere Modellkombinationen sind damit nicht pauschal abgenommen.
+
 ## Desktop-Upload-Korrektur 0.1.1
 
 Am 28./29. November meldete der Nutzer beim tatsächlichen Desktop-Upload von 0.1.0 **Expected a single plugin archive**. Die vorherige erfolgreiche CLI-Installation hat diesen Upload-Pfad nicht geprüft. Das alte Archiv enthielt eine Marketplace-Beschreibung, portable und Codex-Manifeste sowie ein übergeordnetes Verzeichnis; die konkrete Klassifikation im nicht zugänglichen Desktop-Importer bleibt unbestätigt.
@@ -13,6 +29,36 @@ Am 29. November bestanden alle 10 Paket-/CLI-Tests auf macOS und alle 56 Tests i
 ## Desktop-Metadaten-Korrektur 0.1.2
 
 Der tatsächliche Upload von 0.1.1 passierte die Strukturprüfung und meldete anschließend das fehlende Pflichtfeld `interface.developerName`. Auch `author.name` ist laut dokumentierten Upload-Anforderungen erforderlich. Beide Felder verwenden ab 0.1.2 die Projektbezeichnung **Better Token Saver**. Der neue Build-Vorabtest prüft die vom Paket verwendeten Pflichtfelder, Längen, Namen/Versionen, Kategorie sowie Listenformate und verhindert, dass ungültige Metadaten ein bestehendes Release überschreiben. Er ist keine vollständige Nachbildung des entfernten Upload-Dienstes; die tatsächliche Annahme muss weiterhin im Client bestätigt werden.
+
+## Planungskontinuität und Frage-Dialoge 0.1.7
+
+Der Nutzer meldete, dass eine zusätzliche Information während der Planung beantwortet wurde, danach aber keine weitere Planungsarbeit folgte. Der Screenshot belegt die Antwort, nicht den vollständigen Host-/Agentenablauf. Die Skill-Anweisungen und Verträge für Planung/Koordination verlangen jetzt ausdrücklich: aktive Originalaufgabe beibehalten, Zwischenfrage kurz beantworten, neue Fakten an denselben Planer zurückgeben und offene Planung im selben Turn fortsetzen. Notwendige Entscheidungen werden über verfügbare native Frage-Dialoge mit begründeter Empfehlung und echten Wahlmöglichkeiten eingeholt. Abbruch/Pause, notwendige Blockaden und vollständige Planabgabe bleiben zulässige Haltepunkte. Asynchrone Fragen dürfen nicht sofort durch eine Abschlussantwort verschwinden.
+
+Dies ändert Anweisungen, nicht die Host-Dialogimplementierung oder Python-Laufzeit. Der tatsächliche mehrteilige Desktop-Ablauf muss weiterhin praktisch geprüft werden; Paket-/Strukturtests belegen ihn nicht.
+
+12 Paket-/CLI-Tests, offizieller Skill-Validator, ZIP-Build und Diff-Formatprüfung bestanden. Die lokale Quelle wurde auf 0.1.7 aktualisiert; genau eine installierte, aktivierte BTS-Identität bestätigt. Installierter Plan-Skill, Planer-/Koordinatorreferenzen und englische README stimmen mit der Quelle überein.
+
+## Anzeigename 0.1.6
+
+Der Nutzer wünscht den Plugin-Anzeigenamen **Better Token Saver** ohne lokalen Zusatz. Die Quelle bleibt **BTS Lokal (Entwicklung)**. Beide Manifeste und Laufzeitversion sind auf 0.1.6 synchronisiert; die Kurzbeschreibung lautet wieder **Plan. Implement. Review.** Keine Änderung am Workflow oder an persönlichen Modellwerten.
+
+## Lokale Quelle 0.1.5
+
+Die doppelte lokale Anzeige entstand durch zwei Marketplace-Identitäten für denselben Plugin-Ordner. Der vorhandene Repository-Marketplace wird jetzt zentral als `better-token-saver-local` registriert; der zusätzliche persönliche Katalog ist gesichert und aus der automatischen Erkennung entfernt. Quelle: **BTS Lokal (Entwicklung)**; Plugin: **Better Token Saver · Lokal** mit unveränderter ID. Der tatsächliche appgebündelte Codex-Helfer meldet im Quellprojekt und aus `/private/tmp` genau einen BTS-Eintrag aus der lokalen Quelle. Die sichtbare Desktop-Anzeige ist erst nach Neustart separat zu prüfen.
+
+0.1.5 wurde anschließend mit dem appgebündelten Helfer aus dieser Quelle installiert. In beiden Verzeichnissen genau ein BTS-Eintrag, installiert und aktiviert. Anzeigename im installierten Manifest und alle vier Skill-Dateien wurden mit der Quelle verglichen. 12 Paket-/CLI-Tests, Compose-Konfigurationsprüfung und ZIP-Build bestanden. Persönliche Modellkonfiguration wurde nicht bearbeitet.
+
+## Bestehende Configure-Einstellungen 0.1.4
+
+Auf Nutzerwunsch ergänzt: Bei vorhandener Konfiguration zuerst Bereich global/projektspezifisch wählen; anschließend alle drei Rollen besuchen. Gesetzte Rollen bieten Behalten (Standard) oder Ändern. Nur Ändern führt zu Modell und danach Reasoning. Fehlende Rollen starten direkt mit der Auswahl. Behalten erhält die Vererbung beziehungsweise bestehende Overrides; ohne Änderungen wird nicht geschrieben. Die Änderung betrifft die Skill-Anweisungen, nicht den Python-Laufzeitcode. Der tatsächliche Desktop-Dialog muss weiterhin vom Nutzer geprüft werden.
+
+25 Konfigurations-/Plan-/CLI-/Pakettests bestanden im neu gebauten Compose-Testcontainer mit Python 3.11; der offizielle Skill-Validator akzeptiert den überarbeiteten Configure-Skill. Desktop-Interaktionen werden durch diese Tests nicht simuliert.
+
+## Configure-Dialog 0.1.3
+
+Der Nutzer bestätigte am 29. November die erfolgreiche Desktop-Installation von 0.1.2. Beim ersten Configure-Aufruf verschwand jedoch die Rückfrage und der Chat endete. Die genaue Ursache im Host-Dialog ist unbestätigt. Der überarbeitete Skill startet daher direkt die Modellauswahl und verlangt pro Rolle nacheinander Modell und Reasoning-Stufe, bevor die nächste Rolle folgt. Modelle und Effort-Optionen stammen aus den Host-Fähigkeiten; persönliche Einstellungen sind der Standard. Asynchrone Fragen bleiben bis zur Antwort offen; falls der Host dies nicht unterstützt, sind die eigentlichen Auswahlfragen als persistente Chatantwort zu stellen. Vor Antworten wird nichts gespeichert.
+
+58 Tests bestanden im neu gebauten Python-3.11-Compose-Container, 12 Paket-/CLI-Tests auf macOS. Der offizielle Skill-Validator akzeptiert den überarbeiteten Skill (PyYAML nur temporär unter `/tmp`, keine neue Laufzeitabhängigkeit). Dies prüft Laufzeit, Paket und Skill-Struktur; das Auswahl- und Warteverhalten im tatsächlichen Desktop-Dialog ist noch nicht abgenommen. Keine persönlichen BTS-Einstellungen oder installierten Plugin-Caches geändert.
 
 ## Deterministische Prüfungen
 

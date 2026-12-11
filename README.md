@@ -1,109 +1,112 @@
 # Better Token Saver (BTS)
 
-Ein lokal installierbares Codex-Desktop-Plugin für sorgfältig referenzierte Umsetzungspakete, drei konfigurierbare Modellrollen und unabhängige Reviews.
+**Plan carefully with a strong model. Build with simpler models. Review with a model you choose.**
 
-**Ablauf:** Anforderung klären → Paketplan → deine Freigabe → Paket-Agenten mit Tests → unabhängige Paketreviews → Integrationstests → unabhängiges Gesamtreview → lokale Änderungen.
+Better Token Saver is a plugin for Codex Desktop. Its goal is to use a strong model to create a clear, detailed plan, split into small implementation packages. Each package explains what to change, where to change it, which other parts are affected, and how to test the result.
 
-## Voraussetzungen
+The packages should be prepared well enough that simpler models can implement them without having to work out the whole solution themselves.
 
-- Codex Desktop mit nativen Subagenten, frischen Kontexten, expliziter Modellauswahl und verfügbaren Worktree-Werkzeugen. Host- und Kontoberechtigungen gelten weiterhin.
-- macOS oder Linux, Python **3.11+** und Git **2.31+** auf dem Ausführungshost. Keine pip-Pakete erforderlich.
-- Das Zielprojekt besitzt einen Git-Commit. Planung darf lokale Vorarbeiten berücksichtigen; Umsetzung startet erst aus einem sauberen Checkout ohne ungeklärte staged/unstaged/untracked Dateien.
-- Version 1 unterstützt keine Git-Submodule. Arbeitskopien liegen im vom Host bereitgestellten lokalen Dateisystem.
+After implementation, separate agents review each package. A final review checks the complete result. You choose the review model too, depending on how thorough you want the review to be.
 
-BTS ist ausdrücklich ein lokales Plugin ohne Serverdienst, eigene Authentifizierung, Datenbank oder API-Schlüssel. Es ist nach Nutzerentscheidung von der Compose-/Deploy-Cockpit-Pflicht ausgenommen. Docker ist optional für Entwicklungstests. Die entsprechenden Vorgaben der **bearbeiteten Anwendungen** bleiben verbindlich.
+## What does BTS help with?
 
-## Installation
+- **Better preparation:** investigate the change before starting to code.
+- **Clear work packages:** give each implementation agent a focused task with useful references.
+- **Different models for different jobs:** choose models for planning, implementation, and review.
+- **Independent checks:** have another agent check each package and the complete result.
+- **Work you can continue:** inspect progress or resume an interrupted task.
 
-### Direkt in der Desktop-App (empfohlen)
+The aim is to use model capacity where it helps most. Token savings depend on the task and models; extra planning and reviews also use tokens.
 
-1. Im Bereich **Plugins** auf **Hinzufügen → Plugin-Archiv hochladen** klicken.
-2. Die Datei `dist/better-token-saver-0.1.2.zip` auswählen und dem Installationsdialog folgen.
-3. Einen neuen Codex-Chat im gewünschten Zielprojekt öffnen und `$bts-configure` aufrufen, um die drei Modelle zu wählen.
-4. Mit `$bts-plan` und der Anforderung starten.
+## Getting started
 
-Es ist keine separate CLI-Installation erforderlich. Das Upload-Archiv enthält genau ein Plugin mit `.codex-plugin/plugin.json` direkt im Archivstamm, den vier Skills und ihrer lokalen Laufzeit. Es enthält keine Marketplace-Beschreibung, kein zweites Manifest und keinen übergeordneten Paketordner. Das Desktop-Plugin benötigt Python und Git auf dem Computer gemäß den Voraussetzungen oben.
+1. Install **Better Token Saver** in Codex Desktop, from a configured marketplace or by uploading a provided plugin ZIP under **Plugins → Add → Upload plugin archive**.
+2. Open a **new chat in the project you want to change**.
+3. Run `$bts-configure` to choose your models.
+4. Run `$bts-plan` followed by what you want to build or fix.
+5. Read the plan and approve it when you are happy with it.
 
-Version 0.1.0 wurde in einem isolierten CLI-Profil getestet, vom Desktop-Upload jedoch mit **Expected a single plugin archive** abgewiesen. Version 0.1.1 passierte diese Prüfung, wurde aber wegen des fehlenden `interface.developerName` abgewiesen. 0.1.2 ergänzt die benötigten Herausgeberfelder `author.name` und `interface.developerName`; der Build prüft Pflichtfelder, Textlängen, Kategorie und Listenformate vor dem Erstellen des Archivs. Als Herausgeberbezeichnung wird der Projektname **Better Token Saver** verwendet. Bitte für diesen Installationsweg die ZIP ab 0.1.2 verwenden. Der tatsächliche Upload-Dialog muss die Installation noch bestätigen; eine lokale Strukturprüfung ersetzt diese Bestätigung nicht.
+Enter these commands **in the chat**, not in a terminal. You can also select the matching BTS skill from the skill menu.
 
-### Alternative: Marketplace aus dem Quellcheckout
+## The four commands
 
-Dieses Repository ist zugleich ein lokaler Marketplace. Es enthält `plugin.json` und `.agents/plugins/marketplace.json`. Diese Marketplace-Dateien gehören zum Quellcheckout und werden nicht in das Desktop-Upload-Archiv gepackt.
+### `$bts-configure` — Choose your models
 
-1. Repository lokal bereitstellen.
-2. Den absoluten Verzeichnispfad als lokale Marketplace-Quelle registrieren:
+Choose a model for each job:
 
-   ```sh
-   codex plugin marketplace add "/absoluter/pfad/better-token-saver"
-   ```
+| Job | What it does |
+| --- | --- |
+| Planning | Understands the request and prepares the work packages. |
+| Implementation | Builds the packages and runs their tests. |
+| Review | Checks each package and then the complete result. |
 
-3. Im Plugin-Verzeichnis von Codex Desktop die Quelle **Better Token Saver** auswählen und das gleichnamige Plugin installieren/aktivieren. Je nach Clientstand ist ein Neustart oder ein neuer Chat nötig.
-4. Im gewünschten Zielprojekt `$bts-configure` aufrufen und die drei Modellrollen wählen. Danach `$bts-plan` mit der Anforderung starten.
+For each job, select the **model first**, then its **reasoning effort**, such as `low`, `medium`, or `high`. This tells the model how much effort to spend thinking. The available choices depend on Codex and the selected model. You can also choose the model's default.
 
-Die Skills heißen `bts-configure`, `bts-plan`, `bts-status` und `bts-resume`. Sie erscheinen in unterstützten Clients in der Slash-Auswahl; deren genaue Darstellung oder Namensqualifizierung ist hostabhängig. Der explizite Codex-Skill-Aufruf ist `$bts-plan` usw. BTS überschreibt den eingebauten `/plan`-Befehl nicht.
+The first setup starts directly with these choices. If settings already exist, BTS first asks whether to change your **global settings** or set up **settings for this project**:
 
-Quellcode-Repository: [sl4ng3r/better-token-saver](https://github.com/sl4ng3r/better-token-saver). Der Repository-Marketplace kann über `codex plugin marketplace add sl4ng3r/better-token-saver` eingebunden werden. Ein Quellcode-Push richtet keine automatische Plugin-Synchronisierung ein und veröffentlicht das Plugin nicht im öffentlichen OpenAI-Plugin-Verzeichnis.
+- **Global:** your usual choices across projects.
+- **Project:** choices that apply to this project instead of your global choices.
 
-### Updates und Deinstallation
+BTS then goes through all three jobs. For existing settings, **Keep** is the default. Choose **Change** to select a model and reasoning effort again. Missing settings are filled in directly.
 
-Den Checkout beziehungsweise das entpackte Plugin durch die neue Version ersetzen, die lokale Marketplace-Quelle aktualisieren und das Plugin über die unterstützten Clientaktionen aktualisieren/neuladen. Bei Git-Quellen kann `codex plugin marketplace upgrade better-token-saver-local` verwendet werden. Danach einen neuen Chat starten, wenn der Client Skills nicht live neu lädt. Versionen und Paketformat werden bei jedem Release gemeinsam aktualisiert.
+You can use the same model for several jobs. Your main chat keeps the model selected in Codex.
 
-Deinstallation über die Plugin-Verwaltung beziehungsweise `codex plugin remove --help` für die Syntax des installierten Clients. BTS-Konfiguration, `.bts/runs/` und native Worktrees werden dabei nicht automatisch gelöscht; sie können noch Arbeitsstände enthalten. Zur Worktree-Bereinigung die Archivierungs-/Cleanup-Funktion des Hosts verwenden, niemals einen veränderten Worktree blind löschen.
+### `$bts-plan` — Plan a change and start the workflow
 
-## Nutzung und Modelle
+Describe the result you want:
 
-| Aufruf | Ergebnis |
-|---|---|
-| `$bts-configure` | Persönliche Modellvorgaben und optionale Projektüberschreibungen bearbeiten |
-| `$bts-plan` | Anforderungen klären, Auswirkungen untersuchen und Paketplan zur Freigabe erstellen |
-| `$bts-status` | Fortschritt, Tests, Reviews, Blockaden und bekannte Verbrauchsdaten anzeigen |
-| `$bts-resume` | Einen genehmigten Lauf nach Zustandsprüfung fortsetzen |
-
-Die drei Rollen sind `planner`, `implementer`, `reviewer`. Paket- und Gesamtreviews verwenden dieselbe Reviewer-Modellrolle, aber jeweils eigene neue Agenten. Die Modelle müssen im jeweiligen Host und Konto verfügbar sein. Es gibt keine heimlichen Ersatzmodelle. Das Modell des koordinierenden Hauptchats bleibt eine Codex-Einstellung.
-
-Globale Vorgaben: `$XDG_CONFIG_HOME/better-token-saver/config.json`, sonst `~/.config/better-token-saver/config.json`. Projektüberschreibungen: `.bts/config.json`. Der Konfigurationsdialog zeigt Herkunft und wirksame Werte. [Konfigurationsbeispiel](examples/config.example.json) enthält Platzhalter, keine vorkonfigurierten Modellentscheidungen.
-
-Maximal drei BTS-Agenten arbeiten standardmäßig gleichzeitig, soweit der Host dies zulässt. Unabhängige Pakete erhalten getrennte Worktrees. Gemeinsame Schreib-/Lesebereiche und Ressourcen werden über Abhängigkeiten geordnet. Zustandsänderungen und Testkommandos werden durch den Helfer serialisiert; die eigentliche Implementierung kann parallel erfolgen.
-
-Ein Plan enthält Originalanforderung, Entscheidungen, Abnahmebedingungen und pro Paket konkrete Umsetzungsschritte, Datei-/Symbolreferenzen mit SHA-256 und Ausschnitten, Auswirkungen, Schreibbereiche, Tests und Abhängigkeiten. Ein kleineres Modell muss die Architektur nicht erneut entwerfen. Es muss lokale Fakten trotzdem prüfen und Widersprüche eskalieren.
-
-Nach Planfreigabe starten Umsetzung und Reviews. Technische Bugs werden automatisch korrigiert und frisch geprüft. Fachliche Unklarheiten werden zurückgefragt. Drei Korrekturversuche ohne Fortschritt führen zu einer diagnostizierten Pause. Ein aktiver nativer Planmodus wird respektiert; BTS wechselt ihn nicht selbst.
-
-## Daten und sichere Übernahme
-
-Laufdaten liegen unter `.bts/runs/<id>/` und werden durch eine eigene Ignore-Datei aus Git gehalten. Sie enthalten Plan-/Konfigurationssnapshots, Git-Baselines, Patches, Tests, Reviews und Ereignisse. Das sind gegebenenfalls vertrauliche Projektdaten; der Benutzer kontrolliert ihre Aufbewahrung. Nicht ins Repository einchecken.
-
-Der ursprüngliche Arbeitsordner bleibt während der Umsetzung unverändert. Die abschließend geprüfte Änderung wird erst nach aktuellen Integrationstests und bestandenem Gesamtreview übernommen. Ändert sich der ursprüngliche Checkout zwischenzeitlich, wird die automatische Übernahme verweigert. Vorhandene Nutzerarbeiten werden weder gestasht noch zurückgesetzt. BTS erzeugt keine Commits, Pushes oder Deployments. Neue Ergebnisdateien bleiben untracked, der bestehende Git-Index bleibt erhalten.
-
-Fehlgeschlagene Läufe und alte Worktrees werden als Beleg und zur Wiederaufnahme erhalten. Korrekturen nach Integration erstellen einen neuen Integrationsworktree und invalidieren abhängige Pakete; alte Arbeitsstände bleiben verfügbar.
-
-## Entwicklung und Prüfungen im Quellcheckout
-
-```sh
-python3 -m unittest discover -v
-python3 scripts/bts.py --help
-python3 scripts/build_release.py
+```text
+$bts-plan Add a CSV export to the order overview.
 ```
 
-Die Desktop-Upload-ZIP liegt unter `dist/`. Sie enthält nur ein Codex-Manifest, Plugin-Laufzeit, Skills, Referenzen und Dokumentation; keine Marketplace-Kataloge, Tests, Caches, Git-Historie oder lokalen Einstellungen. Der Build erzeugt das einzelne Codex-Manifest aus der portablen Quelldefinition und ist bei identischem Inhalt reproduzierbar.
+BTS examines the project, asks about anything unclear, and prepares the packages. The plan includes the relevant files, related changes, and tests.
 
-Optional mit Docker:
+You can add information or ask questions along the way. BTS answers briefly and continues planning. When it needs a decision from you, it uses a question dialog with clear choices and a recommendation where useful, if your Codex version supports it.
 
-```sh
-docker compose config --quiet
-docker compose run --build --rm tests
+**You approve the plan before implementation begins.** For example:
+
+```text
+I approve this plan. Please implement it.
 ```
 
-Der Compose-Dienst ist ausschließlich ein beendbarer Testlauf. Er benötigt keine Ports, Healthchecks, persistenten Daten oder Restart-Schleifen. Es gibt keinen BTS-Serverdienst, den Deploy Cockpit installieren müsste. `.env.example` enthält keine Geheimnisse.
+BTS then assigns the packages to implementation agents, runs tests, and requests independent reviews. Confirmed technical problems are sent back for correction and another review. Questions that need your decision are brought back to you.
 
-Die automatisierten Tests arbeiten mit temporären Git-Repositories und prüfen Konfiguration, Referenzen, DAG/Parallelität, TDD, Testfehler, unabhängige Reviews, Reviewalterung, Korrekturen, binäre Patches und Übernahme ohne Änderung von HEAD/Index. Modellbasierte Tests sind gesonderte Verhaltenstests und kein deterministischer Beweis für alle künftigen Modellentscheidungen. Hinweise zur tatsächlichen Abnahme stehen in [VALIDATION.md](VALIDATION.md).
+After all packages are combined, the final review checks how everything works together. The result is left as local changes in your project for you to inspect. BTS does not automatically commit, push, or deploy them.
 
-Für Helfer-Details siehe [Formate](references/formats.md) und [Koordinatorablauf](references/workflow.md). Ein synthetisches Drei-Paket-Projekt kann mit `python3 scripts/smoke_fixture.py` erzeugt werden; dieses Skript erstellt ausschließlich im angegebenen/neuen Testverzeichnis einen lokalen Fixture-Commit, ruft aber keine Modelle auf und genehmigt keine Produktänderung.
+### `$bts-status` — See how things are going
 
-## Grenzen und spätere Copilot-Adapter
+```text
+$bts-status
+```
 
-Skills geben Anweisungen; sie sind keine unveränderliche Ablaufmaschine. Die Python-Prüfungen sichern die tatsächlich darüber ausgeführten Schritte. Native Subagenten erben Hostberechtigungen: ein Reviewer-Auftrag schafft keine eigene Betriebssystem-Schreibsperre. Änderungen an geprüftem Quellcode werden erkannt, aber BTS ist kein Sandbox-System für feindliche Agenten.
+Shows what is finished, what is still running, and whether tests, reviews, or a question are holding up progress. It checks the status without restarting the work.
 
-Mehr Agenten und Reviews können **mehr** Tokens verbrauchen. BTS zeigt angeforderte Modelle und tatsächlich vom Host gemeldete Beobachtungen getrennt an. Fehlende Tokenzahlen bleiben unbekannt; Teilwerte schließen den Koordinator nicht ein und beweisen keine Kostenersparnis.
+### `$bts-resume` — Continue unfinished work
 
-Version 1 richtet sich an Codex Desktop. GitHub Copilot in VS Code und die Copilot Desktop-App sind spätere Adapterziele. Gemeinsame Formate und Python-Mechanik sind vorbereitet; native Tools, Modellbezeichner, Slash-Registrierung und Berechtigungsfunktionen müssen dort jeweils integriert und geprüft werden. BTS behauptet aktuell keine vollständige Copilot-Unterstützung.
+```text
+$bts-resume
+```
+
+Use this after an interruption or pause. BTS checks the saved progress and continues the unfinished parts of an approved plan. If something needs your attention first, it explains what to resolve.
+
+## Before you start
+
+BTS currently targets **Codex Desktop** with support for separate agents, per-agent model choices, and separate working copies. It needs **Python 3.11+** and **Git 2.31+** on macOS or Linux. No separate Codex CLI installation or API key is needed.
+
+Your project must use Git. Before implementation starts, commit or otherwise resolve existing changes so the project has a clean starting point.
+
+BTS starts when you explicitly invoke it. It does not replace Codex's built-in `/plan` command. If Codex is in its read-only Plan Mode, leave that mode before implementation.
+
+**The implementation model is used only for work packages from a plan you have approved.** It is not the default for normal chat tasks. Choosing a model with `$bts-configure`, checking progress, or asking a question does not start implementation agents. Use `$bts-plan` to prepare new work, or `$bts-resume` to continue an existing approved package plan.
+
+GitHub Copilot support is planned and is not available yet.
+
+## Local development and updates
+
+For this project's local setup, the marketplace is called **BTS Lokal (Entwicklung)** and the plugin is called **Better Token Saver**.
+
+We edit the original project folder, then reload the local installation and restart Codex. Open a new chat to use the updated skills. There is no need to upload another ZIP for this local setup.
+
+## Further details
+
+For development and troubleshooting, see [project guidance](AGENTS.md), [validation notes](VALIDATION.md), and the [workflow reference](references/workflow.md).
