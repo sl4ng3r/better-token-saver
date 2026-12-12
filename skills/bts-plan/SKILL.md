@@ -5,7 +5,13 @@ description: Explicitly start Better Token Saver planning, producing referenced 
 
 # BTS planning
 
-Use this workflow only on explicit request. Read [the workflow](../../references/workflow.md) and [the planner contract](../../references/planner.md). The user's instructions and the host's mode, permissions and project rules take precedence.
+Use this workflow only on explicit request, including a submitted Yes to the single post-completion offer described below. Read [the workflow](../../references/workflow.md) and [the planner contract](../../references/planner.md). The user's instructions and the host's mode, permissions and project rules take precedence.
+
+## One offer after completion, then respect dormancy
+
+Follow the [chat lifecycle](../../references/workflow.md#chat-lifecycle-after-a-completed-run). Remember its mode, current repository/run and pending request in this chat and its summaries, not in shared configuration. After this chat's own run reaches `completed`, wait for the next new work request before asking once whether to start a new BTS plan. Thanks and explanation/status questions don't trigger that offer. Prefer the native dialog; No is preselected and actual submission is required. While the question is open, preserve the request and do not start agents or implement it.
+
+Yes starts a new plan for the stored request, with a new implementation-approval step. No continues that request normally and leaves BTS `dormant` for later ordinary messages. Only an explicit `$bts-plan` invocation or unambiguous request to start BTS planning reactivates it; references to the command in explanations, saved model settings, Configure and Status do not. New chats start inactive even if the repository has completed runs. Never confuse this chat-local behavior with disabling the installed plugin. The existing continuity rules apply to the active task, not indefinitely to new tasks after completion or a declined offer.
 
 The implementation model is reserved for executing a specific work package from a complete, explicitly approved plan. During planning, only the planner role may start: no implementation agents for research, clarification, writing the plan, or early workspace setup. Before any worker starts, apply the [implementation activation gate](../../references/workflow.md#implementation-agents-are-only-for-approved-work-packages). A saved model choice or a prior BTS invocation does not make that model the default for later chat tasks.
 

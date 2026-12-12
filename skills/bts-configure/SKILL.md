@@ -7,6 +7,8 @@ description: Explicitly configure Better Token Saver's planning, implementation 
 
 This skill only edits BTS settings. It never starts planning, implementation or review agents, including model-availability probes. Configuring the implementation model does not activate it or make it the model for ordinary chat tasks or later unrelated subagents. The model is used only for a specific work package under the [implementation activation gate](../../references/workflow.md#implementation-agents-are-only-for-approved-work-packages).
 
+Preserve the current [chat lifecycle](../../references/workflow.md#chat-lifecycle-after-a-completed-run): configuring BTS does not reactivate a dormant chat or consume/rearm the single post-completion offer. Answer the explicit configuration request without starting a new plan.
+
 Use the helper at `../../scripts/bts.py` relative to this skill's directory. Resolve its absolute path before running it; don't depend on the current working directory being the plugin repository.
 
 Invoking this skill requests configuration. Never insert an activation question such as "Shall I configure BTS?". With no settings, start model selection directly. With existing settings, first select the scope, then offer keep/change for each configured role as described below.

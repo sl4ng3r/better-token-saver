@@ -89,7 +89,16 @@ $bts-resume
 
 Use this after an interruption or pause. BTS checks the saved progress and continues the unfinished parts of an approved plan. If something needs your attention first, it explains what to resolve.
 
-## Before you start
+## After a task is finished
+
+After BTS completes a task, it asks **once, when you give it your next new work request**, whether you want another BTS plan. Saying thanks or asking how something works does not trigger this question.
+
+- **Yes:** BTS plans the new request. You still approve the new plan before implementation starts.
+- **No:** Codex handles the request normally. BTS stays quiet in this chat until you explicitly invoke `$bts-plan` again.
+
+The question uses a dialog when available, with No preselected. Your models stay saved, and other chats are unaffected. `$bts-configure` and `$bts-status` do not turn planning back on. A new chat starts without this follow-up question until you have used BTS there.
+
+## Requirements and activation
 
 BTS currently targets **Codex Desktop** with support for separate agents, per-agent model choices, and separate working copies. It needs **Python 3.11+** and **Git 2.31+** on macOS or Linux. No separate Codex CLI installation or API key is needed.
 

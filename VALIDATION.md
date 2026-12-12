@@ -2,6 +2,16 @@
 
 Stand: 28. November 2026. Lokale Entwicklung auf macOS mit Python 3.14.4, Git 2.53.0 und Codex CLI 0.171.0-alpha.13.2. Der optionale Compose-Test verwendet Python 3.11 auf Linux.
 
+## Einmalige Anschlussfrage und Chat-Ruhemodus 0.1.9
+
+Der freigegebene Ablauf ergänzt einen ausschließlich im Gesprächskontext geführten Zustand: `inactive`, `active`, `armed`, `pending`, `dormant`. Nach erfolgreichem `completed` des im selben Chat bearbeiteten Laufs löst erst ein neuer Arbeitsauftrag eine einmalige Ja/Nein-Rückfrage aus. Nein ist vorausgewählt; tatsächliche Antworten sind erforderlich. Ja startet neue Planung mit erneuter Umsetzungsfreigabe. Nein bearbeitet den gemerkten Auftrag normal und unterdrückt weitere Angebote bis zum nächsten ausdrücklichen BTS-Plan-Aufruf. Configure/Status reaktivieren nicht, andere Chats und gespeicherte Modelle bleiben unabhängig. Es gibt keine neuen CLI-Befehle, Laufdatenformate, Hooks oder globalen Deaktivierungen.
+
+14 gezielte Paket-/CLI-/Aktivierungsprüfungen bestanden im neu gebauten Compose-Testcontainer (Python 3.11). Alle vier Skills bestanden den offiziellen Strukturvalidator; Compose-Konfiguration, Paketbuild und Diff-Formatprüfung ebenfalls erfolgreich.
+
+Eine frische native Testinstanz bearbeitete elf aufeinanderfolgende Turns mit insgesamt 15 Entscheidungen: Danke/Erklärungsfrage, neuer Auftrag, Ergänzung bei offener Frage, Nein, weiterer Auftrag, Configure/Status, ausdrücklicher Plan-Neustart, neuer Abschluss und erneutes Angebot, Ja sowie unabhängige Fälle für neuen Chat, übergebene Zusammenfassung, Pause und Abbruch. Die Zustandsfolge, Nein-Vorauswahl, Auftragsübernahme und Trennung von Planung/Umsetzungsfreigabe entsprachen dem Plan. Strukturierte tatsächliche Antworten wurden ausgewertet und lokal ignoriert unter `dist/postrun-lifecycle-check-0.1.9.json` gesichert.
+
+Die Verhaltensprobe nutzte ein echtes natives Modell über mehrere Turns, aber synthetische Laufnachweise und simulierte Dialogantworten. Sie änderte keine echten Projekte, startete keine Umsetzung und zeigte keine echten Dialoge. Sichtbares Desktop-Dialogverhalten, Persistenz einer offenen UI-Frage und tatsächliche Kontextkompaktierung sind weiterhin nicht praktisch abgenommen; ein im Test übergebener Zusammenfassungsmarker ist kein Beweis für automatische Zustandserhaltung durch den Host.
+
 ## Begrenzung der Umsetzungsrolle 0.1.8 (11. Dezember)
 
 Der Nutzer vermutet, dass das konfigurierte kleinere Umsetzungsmodell teils bei gewöhnlichen Aufgaben startet; dafür liegt noch kein konkreter Ablaufnachweis vor. Die neue Regel reserviert BTS-Umsetzungsagenten für konkrete Arbeitspakete eines vollständigen freigegebenen Plans. Vor jedem Dispatch sind Originalrepo, freigegebener Lauf, Paket-ID, Status und Paketkontext zu prüfen. Dies umfasst frühes Integrationssetup, Ersatzagenten und Korrekturen. Configure und Status bleiben ohne Agentenstart; allgemeine Aufgaben und Planerstellung verwenden die BTS-Umsetzungsrolle nicht. Resume benötigt einen passenden vorhandenen freigegebenen Paketplan.
