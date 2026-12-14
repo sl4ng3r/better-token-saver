@@ -52,6 +52,7 @@ def parser():
     context = command(runs, "context", run=True)
     context.add_argument("--package")
     context.add_argument("--review")
+    context.add_argument("--compact", action="store_true", help="With --review, reference test logs instead of embedding their output")
     control = command(runs, "set-status", run=True)
     control.add_argument("--status", choices=["running", "paused", "blocked", "needs_input", "cancelled"], required=True)
     control.add_argument("--reason", required=True)
@@ -142,7 +143,8 @@ def check_run(repo, identity):
     return {"safe_to_resume": not issues and state["status"] not in {"completed", "cancelled"}, "issues": issues, "state": compact_status(state)}
 
 
-def context(repo, identity, package_id=None, review_id=None):
+def context(repo, identity, package_id=None, review_id=None, *, compact=False):
+    core.require(not compact or (review_id and not package_id), "--compact requires --review only")
     state = core.load_run(repo, identity)
     folder = Path(state["repo"]) / core.RUNTIME / identity
     plan = core.plan_for_state(folder, state)
@@ -160,6 +162,15 @@ def context(repo, identity, package_id=None, review_id=None):
         else:
             output["packages"] = plan["packages"]
             output["test_evidence"] = state["integration"].get("verification")
+        if compact:
+            output["run_directory"] = str(folder)
+            for key in ("test_evidence", "red_evidence"):
+                evidence = output.get(key)
+                if evidence is not None:
+                    output[key] = {**evidence, "receipts": [
+                        {field: value for field, value in receipt.items() if field != "output_tail"}
+                        for receipt in evidence["receipts"]
+                    ]}
     elif package_id:
         spec = core._spec(plan, package_id)
         record = state["packages"][package_id]
@@ -203,7 +214,7 @@ def dispatch(args):
             core.require(not result["issues"], "; ".join(result["issues"]))
             return result
         if args.action == "context":
-            return context(repo, args.run, args.package, args.review)
+            return context(repo, args.run, args.package, args.review, compact=args.compact)
         if args.action == "set-status":
             return compact_status(core.set_run_status(repo, args.run, args.status, args.reason))
         if args.action == "revise-plan":

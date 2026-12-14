@@ -10,6 +10,7 @@ from tests.support import RepositoryTest
 
 PLUGIN = Path(__file__).resolve().parents[1]
 CLI = PLUGIN / "scripts/bts.py"
+SKILLS = ("bts-plan", "bts-configure", "bts-status", "bts-resume", "bts-review")
 
 
 class CLITests(RepositoryTest):
@@ -41,6 +42,37 @@ class CLITests(RepositoryTest):
         result = self.cli("run", "status", "--run", start["data"]["id"])
         self.assertEqual(result["data"]["ready_packages"], ["P1"])
         self.assertNotIn("baseline_entries", result["data"])
+
+    def test_compact_review_context_keeps_log_evidence_without_inlining_it(self):
+        from bts import core
+
+        run, _, _ = self.submitted()
+        package = core.open_review(self.root, run, "package", self.worktree("review"),
+                                   "reviewer", "test-reviewer", "P1")
+        core.finish_review(self.root, run, package["id"], self.review_file())
+        core.integrate_package(self.root, run, "P1")
+        core.verify_integration(self.root, run)
+        overall = core.open_review(self.root, run, "overall", self.worktree("overall"),
+                                   "overall-reviewer", "test-reviewer")
+
+        for review, evidence_keys in [(package, ("test_evidence", "red_evidence")),
+                                      (overall, ("test_evidence",))]:
+            with self.subTest(kind=review["kind"]):
+                args = ("run", "context", "--run", run, "--review", review["id"])
+                full = self.cli(*args)["data"]
+                compact = self.cli(*args, "--compact")["data"]
+                folder = Path(compact.pop("run_directory"))
+                for key in evidence_keys:
+                    summary = compact[key]
+                    original = full[key]
+                    for kind, receipt in zip(summary["receipts"], original["receipts"], strict=True):
+                        self.assertEqual(kind, {k: v for k, v in receipt.items() if k != "output_tail"})
+                        self.assertIn(receipt["output_tail"], (folder / kind["log"]).read_text())
+                    self.assertEqual(summary["digest"], original["digest"])
+                    self.assertEqual(summary.get("passed"), original.get("passed"))
+                    self.assertEqual(summary.get("expectation_met"), original.get("expectation_met"))
+                    full[key] = summary
+                self.assertEqual(compact, full)
 
 
 class PackagingTests(RepositoryTest):
@@ -91,8 +123,9 @@ class PackagingTests(RepositoryTest):
             self.assertIn(".codex-plugin/plugin.json", names)
             self.assertEqual({name for name in names if name.endswith("plugin.json")}, {".codex-plugin/plugin.json"})
             self.assertFalse(any(name.endswith("marketplace.json") for name in names))
-            for skill in ("bts-plan", "bts-configure", "bts-status", "bts-resume"):
+            for skill in SKILLS:
                 self.assertIn(f"skills/{skill}/SKILL.md", names)
+                self.assertIn(f"skills/{skill}/agents/openai.yaml", names)
 
     def test_desktop_upload_declares_local_execution_and_preserves_identity(self):
         from scripts.build_release import build_release
@@ -120,12 +153,12 @@ class PackagingTests(RepositoryTest):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(result.stdout.strip(), json.loads((PLUGIN / "plugin.json").read_text())["version"])
 
-    def test_portable_manifest_has_four_explicit_skills_and_no_hooks(self):
+    def test_portable_plugin_has_five_explicit_skills_and_no_hooks(self):
         manifest = json.loads((PLUGIN / "plugin.json").read_text())
         self.assertEqual(manifest["name"], "better-token-saver")
         self.assertTrue(manifest["$schema"].endswith("/plugin.schema.json"))
         self.assertFalse(manifest.get("extensions", {}).get("com.openai", {}).get("hooks"))
-        for name in ("bts-plan", "bts-configure", "bts-status", "bts-resume"):
+        for name in SKILLS:
             self.assertTrue((PLUGIN / "skills" / name / "SKILL.md").is_file())
             metadata = (PLUGIN / "skills" / name / "agents/openai.yaml").read_text()
             self.assertIn("allow_implicit_invocation: false", metadata)

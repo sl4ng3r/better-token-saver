@@ -36,6 +36,10 @@ Declare exact `write_paths`, including new test files; `test_paths` is the subse
 
 Define direct executable argument arrays for package and integration checks, a working directory and timeout. Never hide a shell command string inside an executable argument. Include relevant failure/security paths. For runtime changes, plan an expected failing regression test before production changes. Only non-runtime packages may use a specific `tdd_exception`; existing behavior checks must still run. This isn't permission to bypass TDD for difficult changes.
 
+For a change that touches several callers of the same behavior, give the worker one short table in the existing package steps or acceptance criteria: starting state, action and actual target, visible result, and relevant file or test. For navigation and form redirects, distinguish the current selection, the target identified by the action, and the destination of success or error feedback. Show one representative success and failure plus any distinct exceptions. A straightforward package can describe these in a few steps. Keep connected changes together and reuse existing test runners.
+
+For browser work, assign each scenario to one executing package and specify its evidence. For an existing runner that groups several mandatory scenarios and could silently skip them, declare the critical scenario IDs with [`required_cases`](formats.md#plan-manifest). Reserve integration browser checks for required acceptance or cross-package behavior.
+
 Reference the version-1 shape in [formats.md](formats.md) and [the example](../examples/plan.example.json). Fill it with actual source evidence. Return both the complete manifest and a human-readable plan. If file writes are prohibited by native Plan Mode, return them in your response rather than saving files.
 
 ## Handling later plan gaps

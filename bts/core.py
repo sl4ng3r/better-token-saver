@@ -24,6 +24,7 @@ ROLES = ("planner", "implementer", "reviewer")
 EFFORTS = {"minimal", "low", "medium", "high", "xhigh", "max", "ultra"}
 RUN_ID = re.compile(r"^[a-f0-9]{16}$")
 IDENTIFIER = re.compile(r"^[A-Za-z][A-Za-z0-9_-]{0,63}$")
+CASE_RESULT = re.compile(rb"BTS_CASE ([A-Za-z][A-Za-z0-9_-]{0,63}) (passed|failed|skipped)")
 RUNTIME = ".bts/runs"
 
 
@@ -222,7 +223,7 @@ def _test_specs(root, tests, label):
     require(isinstance(tests, list) and tests, f"{label} needs at least one test command")
     ids = set()
     for test in tests:
-        _object(test, "test", {"id", "argv", "cwd", "timeout_seconds"})
+        _object(test, "test", {"id", "argv", "cwd", "timeout_seconds", "required_cases"})
         _string(test.get("id"), "test.id")
         require(IDENTIFIER.fullmatch(test["id"]) and test["id"] not in ids, "Test IDs must be unique identifiers")
         ids.add(test["id"])
@@ -235,6 +236,12 @@ def _test_specs(root, tests, label):
         safe_path(root, test.get("cwd", "."), dot=True)
         timeout = test.get("timeout_seconds", 300)
         require(type(timeout) is int and 1 <= timeout <= 3600, "Test timeout must be an integer from 1 to 3600 seconds")
+        if "required_cases" in test:
+            cases = test["required_cases"]
+            require(isinstance(cases, list) and bool(cases) and
+                    all(isinstance(case, str) and IDENTIFIER.fullmatch(case) for case in cases) and
+                    len(set(cases)) == len(cases),
+                    "test.required_cases must be a nonempty array of unique identifiers")
 
 
 def validate_plan(repo, plan):
@@ -650,17 +657,53 @@ def _execute_tests(workspace, specs, output_dir):
                 launch_error = str(error)
                 code = None
                 output.write(str(error).encode())
+        evidence = {}
         with log.open("rb") as output:
+            if "required_cases" in test:
+                evidence = _case_evidence(output, test["required_cases"])
             output.seek(max(0, log.stat().st_size - 12000))
             tail = output.read().decode(errors="replace")
         receipts.append({"id": test["id"], "argv": test["argv"], "cwd": test.get("cwd", "."),
                          "returncode": code, "timed_out": timed_out, "launch_error": launch_error,
-                         "log": f"artifacts/{log.name}", "output_tail": tail, "finished_at": now()})
+                         "log": f"artifacts/{log.name}", "output_tail": tail, "finished_at": now(), **evidence})
     return receipts
 
 
+def _case_evidence(output, required_cases):
+    results = dict.fromkeys(required_cases, "missing")
+    invalid = 0
+    for raw in output:
+        line = raw.rstrip(b"\r\n")
+        if line != b"BTS_CASE" and not line.startswith((b"BTS_CASE ", b"BTS_CASE\t")):
+            continue
+        match = CASE_RESULT.fullmatch(line)
+        if not match:
+            invalid += 1
+            continue
+        case, result = (value.decode("ascii") for value in match.groups())
+        if case in results:
+            results[case] = result if results[case] == "missing" else "duplicate"
+    return {"case_results": results, "invalid_case_markers": invalid}
+
+
 def _passed(receipts):
-    return bool(receipts) and all(item["returncode"] == 0 and not item["timed_out"] and not item["launch_error"] for item in receipts)
+    return bool(receipts) and all(
+        item["returncode"] == 0 and not item["timed_out"] and not item["launch_error"]
+        and not item.get("invalid_case_markers")
+        and all(result == "passed" for result in item.get("case_results", {}).values())
+        for item in receipts
+    )
+
+
+def _observed_failure(receipt):
+    code = receipt["returncode"]
+    if code is None or code <= 0 or receipt["timed_out"] or receipt["launch_error"]:
+        return False
+    results = receipt.get("case_results")
+    return results is None or (
+        not receipt["invalid_case_markers"] and "duplicate" not in results.values()
+        and "failed" in results.values()
+    )
 
 
 def test_package(repo, identity, package_id, *, phase="red"):
@@ -674,7 +717,7 @@ def test_package(repo, identity, package_id, *, phase="red"):
         require(bool(changes) and set(changes) <= set(package.get("test_paths", [])), "Red phase may change only planned test_paths, before production edits")
         receipts = execute_tests(record["workspace"], package["tests"], folder / "artifacts")
         require(_candidate(state, record["workspace"]).digest == before.digest, "Tests modified source files; inspect and rerun")
-        met = any(item["returncode"] is not None and item["returncode"] > 0 and not item["timed_out"] and not item["launch_error"] for item in receipts)
+        met = any(_observed_failure(item) for item in receipts)
         record["red_evidence"] = {"digest": before.digest, "tree": before.tree, "receipts": receipts, "expectation_met": met}
         _save(folder, state, "red_tests", package=package_id, expectation_met=met)
         require(met, "Red phase needs an expected failing regression test, not a successful test, launch failure or timeout")

@@ -28,7 +28,7 @@ The aim is to use model capacity where it helps most. Token savings depend on th
 
 Enter these commands **in the chat**, not in a terminal. You can also select the matching BTS skill from the skill menu.
 
-## The four commands
+## Commands
 
 ### `$bts-configure` — Choose your models
 
@@ -38,16 +38,17 @@ Choose a model for each job:
 | --- | --- |
 | Planning | Understands the request and prepares the work packages. |
 | Implementation | Builds the packages and runs their tests. |
-| Review | Checks each package and then the complete result. |
+| Review | Checks packages, the complete result, or anything you request with `$bts-review`. |
 
 For each job, select the **model first**, then its **reasoning effort**, such as `low`, `medium`, or `high`. This tells the model how much effort to spend thinking. The available choices depend on Codex and the selected model. You can also choose the model's default.
 
-The first setup starts directly with these choices. If settings already exist, BTS first asks whether to change your **global settings** or set up **settings for this project**:
+The first setup starts directly with these choices. If settings already exist, BTS shows them and asks what you want to do.
 
 - **Global:** your usual choices across projects.
 - **Project:** choices that apply to this project instead of your global choices.
+- **Change nothing:** view your saved settings and finish.
 
-BTS then goes through all three jobs. For existing settings, **Keep** is the default. Choose **Change** to select a model and reasoning effort again. Missing settings are filled in directly.
+If you edit the settings, BTS goes through all three jobs. For existing settings, **Keep** is the default. Choose **Change** to select a model and reasoning effort again. Missing settings are filled in directly.
 
 You can use the same model for several jobs. Your main chat keeps the model selected in Codex.
 
@@ -71,7 +72,19 @@ I approve this plan. Please implement it.
 
 BTS then assigns the packages to implementation agents, runs tests, and requests independent reviews. Confirmed technical problems are sent back for correction and another review. Questions that need your decision are brought back to you.
 
+Short updates in the main chat highlight the active role and model, for example Package 1: 🤖 **Implementation (Luna 6 High)**. They also show when work goes to review or comes back for a fix.
+
 After all packages are combined, the final review checks how everything works together. The result is left as local changes in your project for you to inspect. BTS does not automatically commit, push, or deploy them.
+
+### `$bts-review` — Ask for a separate review
+
+```text
+$bts-review
+```
+
+Tell BTS what you want checked, such as your current changes, a particular file, a commit, or a plan. You can also say what to focus on: “Review my current changes and check whether the error messages are clear.”
+
+A separate agent uses the review model you selected in `$bts-configure` and reports its findings. You can ask for a review at any time, without a BTS plan. The reviewer leaves your files as they are.
 
 ### `$bts-status` — See how things are going
 
@@ -91,12 +104,12 @@ Use this after an interruption or pause. BTS checks the saved progress and conti
 
 ## After a task is finished
 
-After BTS completes a task, it asks **once, when you give it your next new work request**, whether you want another BTS plan. Saying thanks or asking how something works does not trigger this question.
+After BTS completes a task, it asks **once, when you give it your next new work request**, whether you want another BTS plan. That includes asking for a change to the same feature. Saying thanks or asking how something works does not trigger the question.
 
 - **Yes:** BTS plans the new request. You still approve the new plan before implementation starts.
 - **No:** Codex handles the request normally. BTS stays quiet in this chat until you explicitly invoke `$bts-plan` again.
 
-The question uses a dialog when available, with No preselected. Your models stay saved, and other chats are unaffected. `$bts-configure` and `$bts-status` do not turn planning back on. A new chat starts without this follow-up question until you have used BTS there.
+The question uses a dialog when available, with No preselected. Your models stay saved, and other chats are unaffected. `$bts-configure`, `$bts-status`, and `$bts-review` do not turn planning back on. A new chat starts without this follow-up question until you have used BTS there.
 
 ## Requirements and activation
 

@@ -6,7 +6,7 @@ Projektwissen und verbindliche Arbeitshinweise, Stand 11. Dezember 2026. Details
 
 - Projektname, Ordner und Plugin-ID bleiben **better-token-saver**. Die erwogene Umbenennung in `token-optimizer` wurde vom Nutzer ausdrücklich zurückgenommen.
 - GitHub-Ziel: `git@github.com:sl4ng3r/better-token-saver.git`; Web: https://github.com/sl4ng3r/better-token-saver. Ein Quellcode-Push ist keine Veröffentlichung im öffentlichen Plugin-Verzeichnis.
-- Aktuelle Paket-/Laufzeitversion: **0.1.9**. Keine Lizenz oder öffentliche Plugin-Freigabe wurde vereinbart.
+- Aktuelle Paket-/Laufzeitversion: **0.1.16**. Keine Lizenz oder öffentliche Plugin-Freigabe wurde vereinbart.
 - Zuerst **Codex Desktop**, später **GitHub Copilot in VS Code und die Copilot Desktop-App**. Copilot ist noch nicht implementiert; keine vorhandene Copilot-CLI-Integration behaupten.
 - Der Nutzer verwendet die Desktop-App und braucht einfache Installationsschritte ohne vorausgesetzte separate CLI-Installation.
 
@@ -14,12 +14,13 @@ Projektwissen und verbindliche Arbeitshinweise, Stand 11. Dezember 2026. Details
 
 Ein starker Planungsagent untersucht Auswirkungen und erstellt vollständige Pakete, die kleinere Umsetzungsmodelle ohne neue Architekturentscheidungen bearbeiten können. BTS startet ausschließlich auf ausdrücklichen Aufruf und überschreibt weder den eingebauten `/plan`-Befehl noch den nativen Berechtigungs-/Planmodus.
 
-Genau drei konfigurierbare Modellrollen: `planner`, `implementer`, `reviewer`. Alle Paketumsetzungen nutzen die Umsetzungsrolle; Paket- und Gesamtreviews nutzen dieselbe Review-Modellrolle, jeweils mit frischem Agenten/Kontext. Der Hauptchat koordiniert mit seinem Hostmodell; keine vierte BTS-Einstellung. Keine stillen Ersatzmodelle und keine erfundene Modellverfügbarkeit.
+Genau drei konfigurierbare Modellrollen: `planner`, `implementer`, `reviewer`. Alle Paketumsetzungen nutzen die Umsetzungsrolle. Paket-, Gesamt- und eigenständige Reviews nutzen dieselbe Review-Modellrolle, jeweils mit frischem Agenten/Kontext. Der Hauptchat koordiniert mit seinem Hostmodell; keine vierte BTS-Einstellung. Keine stillen Ersatzmodelle und keine erfundene Modellverfügbarkeit.
 
 | Skill | Zweck |
 |---|---|
 | `$bts-configure` | Drei Modelle, optionale Reasoning-Stufen, Parallelitätsgrenze und globale/Projekt-Vorgaben konfigurieren |
 | `$bts-plan` | Anforderungen klären, Repository untersuchen und Paketplan zur Nutzerfreigabe erstellen |
+| `$bts-review` | Beschriebenen Umfang mit einem eigenen Review-Agenten prüfen und Befunde melden |
 | `$bts-status` | Lauf, Pakete, Tests, Reviews und Blockaden anzeigen |
 | `$bts-resume` | Genehmigten Lauf nach Zustandsprüfung fortsetzen |
 
@@ -34,7 +35,7 @@ Python **>=3.11**, Git **>=2.31**, macOS/Linux; Laufzeit ohne externe Python-Pak
 | `plugin.json` | Kanonische portable Identität, Version und OpenAI-Erweiterung |
 | `.codex-plugin/plugin.json` | Kompatibilitätsmanifest im Quellcheckout; Version/Herausgeber konsistent halten |
 | `.agents/plugins/marketplace.json` | Repository-Marketplace `better-token-saver-local`; gehört nicht in die Upload-ZIP |
-| `skills/` | Vier explizite Skills; `agents/openai.yaml` enthält UI-/Aufruf-Metadaten |
+| `skills/` | Fünf explizite Skills; `agents/openai.yaml` enthält UI-/Aufruf-Metadaten |
 | [bts/core.py](bts/core.py) | Konfiguration, Planprüfung, Git-Snapshots, Laufzustände, Tests, Reviewnachweise und Patch-Übernahme |
 | [bts/cli.py](bts/cli.py) | JSON-Kommandos; Einstieg `scripts/bts.py`, ohne pip-Installation |
 | `references/` | [Koordinator](references/workflow.md), [Planung](references/planner.md), [Umsetzung](references/implementer.md), [Reviews](references/reviewer.md), [Formate](references/formats.md) |
@@ -43,6 +44,16 @@ Python **>=3.11**, Git **>=2.31**, macOS/Linux; Laufzeit ohne externe Python-Pak
 Der Helfer steuert keine Modelle. Die Skills nutzen tatsächliche native Hostwerkzeuge für Spawn, Nachrichten, Warten und Worktrees. Kein stiller Ersatz durch verschachtelte CLI-Prozesse, API-Abrechnung oder neue normale Sidebar-Chats.
 
 ## Ablauf und Übergabevertrag
+
+- Ab 0.1.16 erinnert der Abschluss eines BTS-Laufs im selben Chat an das einmalige Angebot beim nächsten Änderungswunsch. Das gilt auch nach Wiederaufnahme und lokalen Abschlussprüfungen. Auch ein Änderungswunsch zum gerade erledigten Feature löst die Rückfrage aus.
+
+- Ab 0.1.15 können Paket- und Integrationstests mit `required_cases` Nachweise für einzelne Pflichtfälle verlangen. Bei wiederholten Fehlern präzisiert der Planer die Konvention samt Regressionen im Korrekturauftrag für denselben Umsetzungsagenten. Der Koordinator nutzt längere unterbrechbare Agentenwartezeiten, soweit der Host sie zulässt, und reicht Browserbelege als Ergebnisse und Dateipfade weiter.
+
+- Ab 0.1.13 zeigen kurze Sätze im Hauptchat die bestätigten Übergaben zwischen Planung, Umsetzung, Review und Korrektur sowie Abschlussprüfungen und Blockaden. Die Meldung erscheint vor dem nächsten Warten und nutzt vorhandene Nachweise ohne zusätzliche Statusabfrage. Ab 0.1.14 steht 🤖 vor jeder genannten Agentenrolle. Bei der Übergabe bekommt jede Rolle eine eigene Zeile. Nur die Rolle mit Modell und Denkaufwand steht fett.
+
+- Ab 0.1.12 wartet der Koordinator auf native Agentenereignisse und liest den Helferstatus an Zustandsübergängen. Browserfälle haben einen ausführenden Agenten je Prüfschritt, der kurze Ergebnisse und Dateipfade liefert. Review-Kontext nutzt `run context --review ID --compact`: Prüfprotokolle sind referenziert, für gezielte Nachprüfung aber weiterhin vollständig verfügbar. Korrekturen bündeln bestätigte Befunde je Verhalten. Frische Paketreviews, Gesamtreview und Prüfungen des aktuellen Digests bleiben erforderlich.
+
+- `$bts-review` fragt bei fehlendem Umfang zuerst nach dem Prüfauftrag. Es nutzt das effektive Review-Modell des Zielprojekts für genau einen frischen nativen Agenten, prüft nur lesend im gewählten Checkout und liefert Befunde. Es braucht keinen Paketplan, legt keinen BTS-Lauf an und verändert keine Freigaben oder den Planungszustand im Chat.
 
 - Ab 0.1.9 chatbezogener Lebenszyklus: Nur nach erfolgreichem `completed` des eigenen aktiven Laufs wird eine einmalige Rückfrage beim nächsten neuen Arbeitsauftrag vorgemerkt. Danke/Verständnis-/Statusfragen verbrauchen sie nicht. Nativer Ja/Nein-Dialog mit Nein vorausgewählt, keine Ausführung vor Antwort, keine doppelte Frage während `pending`. Ja startet einen neuen Plan für den gemerkten Auftrag mit separater Umsetzungsfreigabe. Nein setzt `dormant` und bearbeitet den Auftrag normal; spätere normale Nachrichten bleiben ohne BTS-Angebot. Nur ausdrückliches `$bts-plan` aktiviert erneut; Configure/Status nicht. Resume kann nur einen passenden eigenen unfertigen Lauf fortsetzen. Zustand samt Repo/Lauf und offenem Auftrag im Chat/Summary erhalten, nie projektweit/global speichern. Andere Chats starten `inactive`. Keine neue Host-Sperre oder Event-Hook-Garantie.
 
@@ -75,7 +86,7 @@ Technische Planänderungen dürfen freigegebene Produktentscheidungen und Abnahm
 
 ## Konfiguration und Datenhaltung
 
-- Configure ab 0.1.4: Ohne Einstellungen direkt Modell → Reasoning je Rolle. Bei vorhandenen (auch teilweisen) Einstellungen zuerst global/projektspezifisch wählen, dann alle drei Rollen besuchen: Behalten (vorausgewählt) oder Ändern; nur Ändern führt zur Modell-/Reasoning-Auswahl. Fehlende Rollen direkt einrichten. Global bezieht sich auf persönliche Werte, Projekt auf effektive Werte mit Herkunft. Behalten bewahrt Projektvererbung; alle behalten führt zu keinem Schreibzugriff. Jede Frage braucht eine echte Antwort.
+- Configure ab 0.1.4: Ohne Einstellungen direkt Modell → Reasoning je Rolle. Bei vorhandenen (auch teilweisen) Einstellungen zuerst Global, Projektspezifisch oder Nichts ändern wählen; Nichts ändern beendet ohne Schreibzugriff, dann alle drei Rollen besuchen: Behalten (vorausgewählt) oder Ändern; nur Ändern führt zur Modell-/Reasoning-Auswahl. Fehlende Rollen direkt einrichten. Global bezieht sich auf persönliche Werte, Projekt auf effektive Werte mit Herkunft. Behalten bewahrt Projektvererbung; alle behalten führt zu keinem Schreibzugriff. Jede Frage braucht eine echte Antwort.
 
 - Persönlich: `$XDG_CONFIG_HOME/better-token-saver/config.json`, sonst `~/.config/better-token-saver/config.json`. Projektüberschreibungen: `.bts/config.json`. Projektwerte überschreiben einzelne persönliche Werte; Herkunft und effektive Werte anzeigen. Nur BTS-eigene Einstellungen schreiben.
 - Konfiguration, Plan und Laufzustand verwenden `schema_version: 1`. Aktive Läufe speichern ihre Konfiguration; spätere Konfigurationsänderungen gelten für neue Läufe. Keine Modelle vorwählen, die nur im Test benutzt wurden.
@@ -111,7 +122,7 @@ Nativer 0.1.0-Test: frischer Sol-Planer, zwei parallele Luna-Pakete, abhängiges
 
 - Lokale Installation ab 0.1.5: **ein** zentral registrierter Repository-Marketplace `better-token-saver-local`, Quelle ursprünglicher Quellcheckout, Anzeigename **BTS Lokal (Entwicklung)**. Plugin-Anzeigename ab 0.1.6 wieder **Better Token Saver**, ID unverändert; die lokale Herkunft wird ausschließlich über den Marketplace gekennzeichnet. Registrierung mit dem App-Helfer `/Applications/ChatGPT.app/Contents/Resources/codex-cli/bin/codex plugin marketplace add <Quellcheckout>`. Der zusätzlich angelegte persönliche Marketplace `bts-personal-local` wurde entfernt; Sicherung `~/.agents/plugins/marketplace.bts-backup-20261129.json`. Keinen zweiten persönlichen Eintrag für dieselbe Quelle anlegen. `plugin list --available --json` zeigt innerhalb und außerhalb des Projekts genau eine BTS-Identität. Die vom Nutzer gelöschte frühere ZIP-Account-Version nicht erneut installieren. Host-Caches nicht manuell bearbeiten; Anzeige nach Neustart prüfen.
 
-- Desktop: **Plugins → Hinzufügen → Plugin-Archiv hochladen**, aktuelle ZIP `dist/better-token-saver-0.1.9.zip` wählen. Danach neuer Chat und `$bts-configure`. Nutzer braucht keine separate CLI-Installation.
+- Desktop: **Plugins → Hinzufügen → Plugin-Archiv hochladen**, aktuelle ZIP `dist/better-token-saver-0.1.16.zip` wählen. Danach neuer Chat und `$bts-configure`. Nutzer braucht keine separate CLI-Installation.
 - Der Build erzeugt **genau ein** `.codex-plugin/plugin.json` direkt im Archivstamm, ohne äußeren Paketordner, zweiten Manifesttyp oder Marketplace-Katalog. Laufzeit, Skills, Referenzen und Dokumentation sind enthalten; Tests, Git-Historie, Caches und private lokale Dateien nicht.
 - `plugin.json` bleibt die kanonische portable Quelldefinition. Der Build generiert daraus das einzelne Codex-Uploadmanifest. Der Repository-Marketplace bleibt für Git-/lokale Quellen im Checkout. Source-Version, Kompatibilitätsmanifest und `bts/__init__.py` konsistent halten.
 - Pflichtfelder umfassen **`author.name` und `interface.developerName`**; beide derzeit `Better Token Saver`. `requires_local_executor: true` kennzeichnet die lokale Desktop-Laufzeit. Metadaten-Vorabprüfung vor dem Überschreiben eines Releases ausführen; sie ersetzt nicht den entfernten Uploadvalidator.

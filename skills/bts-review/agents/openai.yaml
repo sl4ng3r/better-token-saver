@@ -1,0 +1,6 @@
+interface:
+  display_name: "BTS Review"
+  short_description: "Review code, changes, or a plan with your review model"
+  default_prompt: "Use $bts-review to ask what I want reviewed and start my review agent."
+policy:
+  allow_implicit_invocation: false

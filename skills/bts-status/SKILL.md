@@ -13,7 +13,7 @@ Run `python3 <plugin-root>/scripts/bts.py --repo <target-repository> run status`
 
 If multiple runs exist and the intended run isn't clear, present their IDs and dates or ask the user to select one. For a selected run use `run status --run <id>`. Do not pick a cancelled/completed run as active.
 
-Report the current run state, package progress, running/awaiting agents, tests, latest review findings, any blocker and the next actionable step. Distinguish pending tests from passed tests. A submitted package or individual passing reviews don't mean the full implementation is complete.
+Report the current run state, package progress, running/awaiting agents, tests, latest review findings, any blocker and the next actionable step. Use the [human-readable package labels](../../references/workflow.md#show-handoffs-in-the-main-chat) from the plan and progress updates. Distinguish pending tests from passed tests. A submitted package or individual passing reviews don't mean the full implementation is complete.
 
 Show requested model IDs separately from host-observed IDs. Unknown observations remain unknown. Token totals cover only reported registered-agent data, exclude the coordinator, and must not be described as total BTS cost or savings. Do not read unrelated session logs or credential stores to fill missing values.
 
