@@ -37,6 +37,9 @@ def parser():
 
     plan = groups.add_parser("plan").add_subparsers(dest="action", required=True, parser_class=Parser)
     command(plan, "validate").add_argument("--file", type=Path, required=True)
+    artifact = command(plan, "save")
+    artifact.add_argument("--file", type=Path, required=True, help="Complete version-1 manifest")
+    artifact.add_argument("--notes-file", type=Path, required=True, help="Planning investigation and resolved decisions (UTF-8 Markdown)")
 
     runs = groups.add_parser("run").add_subparsers(dest="action", required=True, parser_class=Parser)
     start = command(runs, "start")
@@ -197,6 +200,11 @@ def dispatch(args):
         core.save_config(path, core.read_json(args.file))
         return {"written": str(path), "configuration": core.resolve_config(repo, args.global_file)}
     if args.group == "plan":
+        if args.action == "save":
+            from bts.planning import save_plan
+            core.require(args.notes_file.is_file() and not args.notes_file.is_symlink(), "Expected a regular planning notes file")
+            core.require(args.notes_file.stat().st_size <= 16 * 1024 * 1024, "Planning investigation too large")
+            return save_plan(repo, core.read_json(args.file), args.notes_file.read_text(encoding="utf-8"))
         return core.validate_plan(repo, core.read_json(args.file))
     if args.group == "run":
         if args.action == "start":

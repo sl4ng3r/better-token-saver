@@ -60,7 +60,11 @@ Describe the result you want:
 $bts-plan Add a CSV export to the order overview.
 ```
 
-BTS examines the project, asks about anything unclear, and prepares the packages. The plan includes the relevant files, related changes, and tests.
+BTS examines the project, traces affected workflows and neighboring features, and checks for missing decisions, failure cases, security, data and deployment effects. It asks about material ambiguities, then checks the drafted plan for gaps and contradictions before presenting it.
+
+In chat you get an easy-to-understand, business-complete plan grouped by package. It includes all agreed behavior from your original request and later clarifications: rules, concrete values and limits, relevant success/error/edge cases, data handling and explicit exclusions, plus acceptance and order. The length follows the scope; a short package teaser is insufficient if it omits agreed points. The link labeled “Technischer Detailplan (plan.md)” opens the complete detailed implementation plan, saved locally under `.bts/plans/` together with its machine-readable manifest. The detailed plan is a technical working contract for the agents, optimized for correct execution rather than simplified reading. It contains all necessary technical information: exact source references, types/interfaces, algorithms, data and error contracts, code examples, ordered implementation steps, fixtures/assertions, regression tests, boundaries and escalation conditions so smaller models need fewer new decisions. Revisions preserve earlier files.
+
+The full plan is saved before you approve implementation, when the host permits plan-file writes. If native Plan Mode prohibits saving an artifact, BTS explains that restriction and preserves the full plan in context until persistent delivery is possible. Saving a plan never starts implementation.
 
 You can add information or ask questions along the way. BTS answers briefly and continues planning. When it needs a decision from you, it uses a question dialog with clear choices and a recommendation where useful, if your Codex version supports it.
 
@@ -84,7 +88,9 @@ $bts-review
 
 Tell BTS what you want checked, such as your current changes, a particular file, a commit, or a plan. You can also say what to focus on: “Review my current changes and check whether the error messages are clear.”
 
-A separate agent uses the review model you selected in `$bts-configure` and reports its findings. You can ask for a review at any time, without a BTS plan. The reviewer leaves your files as they are.
+Ask in your own words for a thorough review of the whole application, for example “Go over the entire app again.” BTS then maps its components, traces important user journeys across layers, and checks security, error paths, data handling, integrations and deployment. The report lists findings plus inspected areas, actual checks and remaining gaps. Equivalent wording works; a review explicitly limited to a file or diff keeps that scope.
+
+A separate agent uses the review model you selected in `$bts-configure` and reports its findings. You can ask for a review at any time, without a BTS plan. The reviewer leaves your files as they are. The standalone review ends with its report. If you then ask the main chat to fix the findings, it implements and tests the fixes without automatically starting another BTS review. Ask explicitly if you want another review. Automatic reviews after fixes belong to the approved workflow starting with `$bts-plan` (also when continued with `$bts-resume`).
 
 ### `$bts-status` — See how things are going
 

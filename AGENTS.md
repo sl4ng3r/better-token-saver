@@ -1,12 +1,12 @@
 # Better Token Saver (BTS)
 
-Projektwissen und verbindliche Arbeitshinweise, Stand 11. Dezember 2026. Details: [README.md](README.md), [VALIDATION.md](VALIDATION.md) und die unten verlinkten Rollenverträge.
+Projektwissen und verbindliche Arbeitshinweise, Stand 17. Dezember 2026. Details: [README.md](README.md), [VALIDATION.md](VALIDATION.md) und die unten verlinkten Rollenverträge.
 
 ## Identität und Auftrag
 
 - Projektname, Ordner und Plugin-ID bleiben **better-token-saver**. Die erwogene Umbenennung in `token-optimizer` wurde vom Nutzer ausdrücklich zurückgenommen.
 - GitHub-Ziel: `git@github.com:sl4ng3r/better-token-saver.git`; Web: https://github.com/sl4ng3r/better-token-saver. Ein Quellcode-Push ist keine Veröffentlichung im öffentlichen Plugin-Verzeichnis.
-- Aktuelle Paket-/Laufzeitversion: **0.1.16**. Keine Lizenz oder öffentliche Plugin-Freigabe wurde vereinbart.
+- Aktuelle Paket-/Laufzeitversion: **0.1.20**. Keine Lizenz oder öffentliche Plugin-Freigabe wurde vereinbart.
 - Zuerst **Codex Desktop**, später **GitHub Copilot in VS Code und die Copilot Desktop-App**. Copilot ist noch nicht implementiert; keine vorhandene Copilot-CLI-Integration behaupten.
 - Der Nutzer verwendet die Desktop-App und braucht einfache Installationsschritte ohne vorausgesetzte separate CLI-Installation.
 
@@ -37,6 +37,7 @@ Python **>=3.11**, Git **>=2.31**, macOS/Linux; Laufzeit ohne externe Python-Pak
 | `.agents/plugins/marketplace.json` | Repository-Marketplace `better-token-saver-local`; gehört nicht in die Upload-ZIP |
 | `skills/` | Fünf explizite Skills; `agents/openai.yaml` enthält UI-/Aufruf-Metadaten |
 | [bts/core.py](bts/core.py) | Konfiguration, Planprüfung, Git-Snapshots, Laufzustände, Tests, Reviewnachweise und Patch-Übernahme |
+| [bts/planning.py](bts/planning.py) | Validierte, versionierte Planablage und vollständiger lesbarer Detailplan |
 | [bts/cli.py](bts/cli.py) | JSON-Kommandos; Einstieg `scripts/bts.py`, ohne pip-Installation |
 | `references/` | [Koordinator](references/workflow.md), [Planung](references/planner.md), [Umsetzung](references/implementer.md), [Reviews](references/reviewer.md), [Formate](references/formats.md) |
 | `scripts/build_release.py` | Deterministisches Desktop-Archiv und lokale Metadaten-Vorabprüfung |
@@ -44,6 +45,14 @@ Python **>=3.11**, Git **>=2.31**, macOS/Linux; Laufzeit ohne externe Python-Pak
 Der Helfer steuert keine Modelle. Die Skills nutzen tatsächliche native Hostwerkzeuge für Spawn, Nachrichten, Warten und Worktrees. Kein stiller Ersatz durch verschachtelte CLI-Prozesse, API-Abrechnung oder neue normale Sidebar-Chats.
 
 ## Ablauf und Übergabevertrag
+
+- Ab 0.1.20 enthält der verständliche Nutzerplan im Chat alle vereinbarten fachlichen Punkte aus ursprünglichem Auftrag und späteren Klärungen, nach Paketen gruppiert. Keine feste Satz-/Punktbegrenzung und keine Kürzung auf Paketziele. Planer und Koordinator gleichen fachliche Punkte über Quelle/Entscheidung → Paket → tatsächliche Chat-Aussage → Detailabnahme/Test ab; fehlende oder widersprüchliche Punkte blockieren die Freigabevorlage. Fachliche Regeln, Grenzen, Rand-/Fehlerfälle und Ausnahmen gehören in den Nutzerplan, Implementierungsmechanik in den vollständigen Detailplan. Der Link benennt ausdrücklich `plan.md`; `examples/user-plan.example.md` zeigt die Darstellungsform.
+
+- Ab 0.1.19 liefert `$bts-plan` eine verständliche Paketübersicht im Chat plus verlinkten Detailplan. `references/planning-quality.md` verlangt vertiefte Auswirkungs-/Randfallanalyse, Klärung wesentlicher Entscheidungen, konkrete Umsetzungsaufträge und einen gesonderten Vollständigkeitscheck samt Anforderungs-/Paket-/Testzuordnung. Der Detailplan ist ein technisch vollständiger Agentenauftrag, auf möglichst fehlerarme Ausführung optimiert; technische Informationen nicht für menschliche Lesbarkeit verkürzen. `plan save --file JSON --notes-file MD` validiert und speichert vor Umsetzungsfreigabe ein neues, selbst ignoriertes `.bts/plans/<id>/plan.md` samt vollständigem `plan.json`, ohne Laufstart. Pfade/Hashes in Chat/Übergaben behalten; vor Ausführung den exakt freigegebenen Stand prüfen. Planmodus-Schreibverbote bleiben verbindlich; keine erfundenen Links.
+
+- Ab 0.1.18 erkennt `$bts-review` umfassende Anwendungsreviews an der Absicht, ohne festen Wortlaut. Der Reviewer erhält `references/application-review.md`: Komponenten erfassen, Hauptabläufe über Schichtgrenzen verfolgen, Fehler-/Sicherheitsfälle, Datenhaltung und Deployment prüfen. Prüfabdeckung mit Belegen und Lücken berichten; bei offenen Bereichen denselben Reviewer fortsetzen oder Ergebnis ausdrücklich als teilweise kennzeichnen. Eng begrenzte Prüfaufträge bleiben begrenzt; kein automatisches Nachreview nach Fixes.
+
+- Ab 0.1.17 endet ein eigenständiges `$bts-review` mit dem Bericht. Ein anschließender Fixauftrag erlaubt normale Umsetzung und Tests, aber kein automatisches Nachreview oder Reviewangebot. Erneutes eigenständiges Review nur auf ausdrücklichen Prüfauftrag. Automatische Korrekturreviews bleiben im freigegebenen `$bts-plan`-Lauf (auch nach passendem Resume) verpflichtend. Diese Grenze bei Zusammenfassungen/Übergaben erhalten.
 
 - Ab 0.1.16 erinnert der Abschluss eines BTS-Laufs im selben Chat an das einmalige Angebot beim nächsten Änderungswunsch. Das gilt auch nach Wiederaufnahme und lokalen Abschlussprüfungen. Auch ein Änderungswunsch zum gerade erledigten Feature löst die Rückfrage aus.
 
@@ -90,6 +99,7 @@ Technische Planänderungen dürfen freigegebene Produktentscheidungen und Abnahm
 
 - Persönlich: `$XDG_CONFIG_HOME/better-token-saver/config.json`, sonst `~/.config/better-token-saver/config.json`. Projektüberschreibungen: `.bts/config.json`. Projektwerte überschreiben einzelne persönliche Werte; Herkunft und effektive Werte anzeigen. Nur BTS-eigene Einstellungen schreiben.
 - Konfiguration, Plan und Laufzustand verwenden `schema_version: 1`. Aktive Läufe speichern ihre Konfiguration; spätere Konfigurationsänderungen gelten für neue Läufe. Keine Modelle vorwählen, die nur im Test benutzt wurden.
+- Pläne des **Zielprojekts**: `.bts/plans/<id>/`, selbst ignoriert, mit `plan.md` und `plan.json`. Keine Ausführungsfreigabe/Laufdaten, keine geheimen Inhalte hinzufügen; ältere Fassungen nicht ungefragt löschen.
 - Laufdaten des **Zielprojekts**: `.bts/runs/<id>/`, selbst ignoriert. Enthalten Plan-/Konfigurationssnapshots, Git-Baselines, Patches, Testlogs, Reviews und Ereignisse. Nicht einchecken oder ungefragt löschen.
 - Zustandsänderungen nutzen POSIX-Dateisperren und atomische Dateiersetzung. Testkommandos/Zustandsübergänge sind serialisiert; die Implementierungsarbeit kann parallel stattfinden. Git-Snapshots verwenden einen temporären Index und schreiben Objekte, keine Commits; Nutzerindex und HEAD bleiben erhalten.
 - Run-Status: `running`, `paused`, `blocked`, `needs_input`, `cancelled`, `completed`. Paketstatus: `pending`, `implementing`, `awaiting_review`, `changes_requested`, `accepted`, `integrated`. Wiederaufnahme prüft Verträge und Arbeitsstände; einen Blocker nicht bloß durch Statusänderung umgehen.
@@ -122,7 +132,7 @@ Nativer 0.1.0-Test: frischer Sol-Planer, zwei parallele Luna-Pakete, abhängiges
 
 - Lokale Installation ab 0.1.5: **ein** zentral registrierter Repository-Marketplace `better-token-saver-local`, Quelle ursprünglicher Quellcheckout, Anzeigename **BTS Lokal (Entwicklung)**. Plugin-Anzeigename ab 0.1.6 wieder **Better Token Saver**, ID unverändert; die lokale Herkunft wird ausschließlich über den Marketplace gekennzeichnet. Registrierung mit dem App-Helfer `/Applications/ChatGPT.app/Contents/Resources/codex-cli/bin/codex plugin marketplace add <Quellcheckout>`. Der zusätzlich angelegte persönliche Marketplace `bts-personal-local` wurde entfernt; Sicherung `~/.agents/plugins/marketplace.bts-backup-20261129.json`. Keinen zweiten persönlichen Eintrag für dieselbe Quelle anlegen. `plugin list --available --json` zeigt innerhalb und außerhalb des Projekts genau eine BTS-Identität. Die vom Nutzer gelöschte frühere ZIP-Account-Version nicht erneut installieren. Host-Caches nicht manuell bearbeiten; Anzeige nach Neustart prüfen.
 
-- Desktop: **Plugins → Hinzufügen → Plugin-Archiv hochladen**, aktuelle ZIP `dist/better-token-saver-0.1.16.zip` wählen. Danach neuer Chat und `$bts-configure`. Nutzer braucht keine separate CLI-Installation.
+- Desktop: **Plugins → Hinzufügen → Plugin-Archiv hochladen**, aktuelle ZIP `dist/better-token-saver-0.1.20.zip` wählen. Danach neuer Chat und `$bts-configure`. Nutzer braucht keine separate CLI-Installation.
 - Der Build erzeugt **genau ein** `.codex-plugin/plugin.json` direkt im Archivstamm, ohne äußeren Paketordner, zweiten Manifesttyp oder Marketplace-Katalog. Laufzeit, Skills, Referenzen und Dokumentation sind enthalten; Tests, Git-Historie, Caches und private lokale Dateien nicht.
 - `plugin.json` bleibt die kanonische portable Quelldefinition. Der Build generiert daraus das einzelne Codex-Uploadmanifest. Der Repository-Marketplace bleibt für Git-/lokale Quellen im Checkout. Source-Version, Kompatibilitätsmanifest und `bts/__init__.py` konsistent halten.
 - Pflichtfelder umfassen **`author.name` und `interface.developerName`**; beide derzeit `Better Token Saver`. `requires_local_executor: true` kennzeichnet die lokale Desktop-Laufzeit. Metadaten-Vorabprüfung vor dem Überschreiben eines Releases ausführen; sie ersetzt nicht den entfernten Uploadvalidator.

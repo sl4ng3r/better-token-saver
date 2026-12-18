@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "better-token-saver",
-  "version": "0.1.16",
+  "version": "0.1.20",
   "description": "Explicit Codex workflows for referenced implementation packages, three model roles, and independent package and overall reviews.",
   "author": {
     "name": "Better Token Saver"

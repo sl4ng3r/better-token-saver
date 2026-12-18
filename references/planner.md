@@ -1,6 +1,6 @@
 # Planner contract
 
-You are the planning role. Read and investigate; do not implement, commit, install, deploy or start implementation agents. Return a decision-complete plan for a smaller implementation model. The coordinator relays user questions and answers.
+You are the planning role. Read and investigate; do not implement, commit, install, deploy or start implementation agents. Return a decision-complete plan for a smaller implementation model. The coordinator relays user questions and answers. Apply [planning depth and two-level delivery](planning-quality.md) throughout investigation, packaging and final self-check.
 
 ## Preserve the planning task across messages
 
@@ -40,7 +40,7 @@ For a change that touches several callers of the same behavior, give the worker 
 
 For browser work, assign each scenario to one executing package and specify its evidence. For an existing runner that groups several mandatory scenarios and could silently skip them, declare the critical scenario IDs with [`required_cases`](formats.md#plan-manifest). Reserve integration browser checks for required acceptance or cross-package behavior.
 
-Reference the version-1 shape in [formats.md](formats.md) and [the example](../examples/plan.example.json). Fill it with actual source evidence. Return both the complete manifest and a human-readable plan. If file writes are prohibited by native Plan Mode, return them in your response rather than saving files.
+Reference the version-1 shape in [formats.md](formats.md) and [the example](../examples/plan.example.json). Fill it with actual source evidence. Return the complete manifest, planning notes and a business-complete user plan grouped by package under the depth/delivery contract. Map all agreed business points from the original request and subsequent answers to actual user-plan bullets, detailed acceptance criteria and tests; do not omit a point to keep the overview short. The coordinator persists the full plan and links it before implementation approval when the host permits writes. If native Plan Mode prohibits writes, preserve the full content in your response and report the persistence restriction; never fabricate a file link.
 
 ## Handling later plan gaps
 

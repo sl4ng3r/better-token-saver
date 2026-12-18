@@ -213,7 +213,7 @@ def safe_path(root, value, *, dot=False):
     parts = PurePosixPath(value).parts
     require(not value.startswith("/") and parts and all(part not in {"..", "."} for part in value.split("/")), f"Expected a normalized repository-relative path: {value}")
     lowered = tuple(part.casefold() for part in parts)
-    require(".git" not in lowered and not (len(parts) >= 2 and lowered[:2] == (".bts", "runs")), f"Reserved BTS/Git path: {value}")
+    require(".git" not in lowered and not (len(parts) >= 2 and lowered[0] == ".bts" and lowered[1] in {"runs", "plans"}), f"Reserved BTS/Git path: {value}")
     result = Path(root) / value
     require(result.resolve().is_relative_to(Path(root).resolve()), f"Path escapes repository through a symlink: {value}")
     return result
@@ -353,7 +353,7 @@ def snapshot(repo):
         index = str(Path(temporary) / "index")
         env = {"GIT_INDEX_FILE": index}
         _git(root, "read-tree", "HEAD", env=env)
-        _git(root, "add", "--all", "--", ".", ":(exclude).bts/runs/**", env=env)
+        _git(root, "add", "--all", "--", ".", ":(exclude).bts/runs/**", ":(exclude).bts/plans/**", env=env)
         entries = {}
         for record in _git(root, "ls-files", "--stage", "-z", env=env).split(b"\0"):
             if record:

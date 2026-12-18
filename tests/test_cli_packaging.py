@@ -14,6 +14,23 @@ SKILLS = ("bts-plan", "bts-configure", "bts-status", "bts-resume", "bts-review")
 
 
 class CLITests(RepositoryTest):
+    def test_plan_save_returns_readable_artifact_and_validated_manifest_without_approval(self):
+        plan = self.write_json("draft.json", self.plan())
+        notes = Path(self.temp.name) / "investigation.md"
+        notes.write_text("Scope and failure cases checked; no open material questions.")
+        result = self.cli("plan", "save", "--file", str(plan), "--notes-file", str(notes))["data"]
+        self.assertEqual(result["status"], "awaiting_approval")
+        self.assertTrue(Path(result["document_path"]).is_file())
+        validated = self.cli("plan", "validate", "--file", result["manifest_path"])["data"]
+        self.assertEqual(validated["plan_sha256"], result["plan_sha256"])
+        self.assertFalse((self.root / ".bts/runs").exists())
+        config = self.write_json("config.json", self.config)
+        args = ("run", "start", "--plan", result["manifest_path"], "--config-file", str(config))
+        self.cli(*args, success=False)
+        started = self.cli(*args, "--approved")["data"]
+        self.assertEqual(started["plan_sha256"], result["plan_sha256"])
+        self.assertEqual(started["status"], "running")
+
     def cli(self, *args, success=True):
         result = subprocess.run([sys.executable, str(CLI), "--repo", str(self.root), *args], capture_output=True, text=True)
         self.assertEqual(result.returncode == 0, success, result.stderr + result.stdout)
@@ -76,6 +93,91 @@ class CLITests(RepositoryTest):
 
 
 class PackagingTests(RepositoryTest):
+    def test_user_plan_requires_all_agreed_business_points_in_shipped_contracts(self):
+        from scripts.build_release import build_release
+        import zipfile
+
+        archive_path = Path(self.temp.name) / "business-complete-plan.zip"
+        build_release(PLUGIN, archive_path)
+        with zipfile.ZipFile(archive_path) as archive:
+            quality = archive.read("references/planning-quality.md").decode()
+            skill = archive.read("skills/bts-plan/SKILL.md").decode()
+            planner = archive.read("references/planner.md").decode()
+        for requirement in (
+            "Every agreed business point must be visible in the chat plan",
+            "original request and all subsequent clarifications and user decisions",
+            "business point → source/decision → package → chat-plan bullet → detailed acceptance/test",
+            "Do not request approval while an agreed business point is missing",
+            "Do not impose a sentence or bullet limit per package",
+        ):
+            with self.subTest(requirement=requirement):
+                self.assertIn(requirement, quality)
+        self.assertNotIn("one short entry per package", quality)
+        self.assertIn("all agreed business points grouped by package", skill)
+        self.assertIn("business-complete user plan grouped by package", planner)
+
+    def test_application_review_contract_is_dispatched_and_packaged(self):
+        from scripts.build_release import build_release
+        import zipfile
+
+        archive_path = Path(self.temp.name) / "application-review.zip"
+        build_release(PLUGIN, archive_path)
+        with zipfile.ZipFile(archive_path) as archive:
+            skill = archive.read("skills/bts-review/SKILL.md").decode()
+            self.assertIn("../../references/application-review.md", skill)
+            self.assertIn("Select depth from the user's intent, not exact keywords", skill)
+            self.assertIn("equivalent wording in any language", skill)
+            self.assertIn("does not broaden an explicitly limited request", skill)
+            contract = archive.read("references/application-review.md").decode()
+        self.assertIn("whole application", skill)
+        self.assertIn("not just the latest diff or earlier findings", skill)
+        for requirement in (
+            "## Map the application",
+            "## Trace behavior across boundaries",
+            "## Challenge failure and security paths",
+            "## Verify evidence safely",
+            "## Report coverage and limits",
+        ):
+            with self.subTest(requirement=requirement):
+                self.assertIn(requirement, contract)
+
+    def test_application_review_has_completion_and_read_only_limits(self):
+        contract_path = PLUGIN / "references/application-review.md"
+        self.assertTrue(contract_path.is_file(), "The application review contract must ship with BTS")
+        contract = contract_path.read_text()
+        for requirement in (
+            "Do not stop after the first findings",
+            "not reviewed", "not applicable", "statically inspected", "executed",
+            "Do not edit source or tests", "production data",
+            "same reviewer", "not a new review after implementation",
+            "does not authorize fixes or automatic follow-up reviews",
+        ):
+            with self.subTest(requirement=requirement):
+                self.assertIn(requirement, contract)
+
+    def test_packaged_standalone_review_stops_before_followup_fixes(self):
+        from scripts.build_release import build_release
+        import zipfile
+
+        archive_path = Path(self.temp.name) / "review-boundary.zip"
+        build_release(PLUGIN, archive_path)
+        with zipfile.ZipFile(archive_path) as archive:
+            skill = archive.read("skills/bts-review/SKILL.md").decode()
+            workflow = archive.read("references/workflow.md").decode()
+        for document in (skill, workflow):
+            with self.subTest(document="skill" if document == skill else "workflow"):
+                self.assertIn("A standalone review ends with its report.", document)
+                self.assertIn("A later request to fix its findings authorizes ordinary implementation and relevant tests", document)
+                self.assertIn("does not authorize another BTS review", document)
+                self.assertIn("Only start another standalone review when the user explicitly requests it", document)
+                self.assertIn("Preserve this boundary in conversation summaries and handoffs", document)
+
+    def test_full_plan_keeps_automatic_correction_reviews(self):
+        workflow = (PLUGIN / "references/workflow.md").read_text()
+        self.assertIn("Automatic correction reviews remain mandatory only within an approved package run started through `$bts-plan`", workflow)
+        self.assertIn("including a matching `$bts-resume`", workflow)
+        self.assertIn("Repeat integration tests and a fresh overall review after every aggregate code change.", workflow)
+
     def test_desktop_upload_includes_both_required_publisher_fields(self):
         from scripts.build_release import build_release
         import zipfile

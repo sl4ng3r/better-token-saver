@@ -31,6 +31,14 @@ See [the annotated example by field content](../examples/plan.example.json). Its
 - A test command has unique `id`, nonempty string-array `argv`, optional `cwd` (default `.`), optional `timeout_seconds` (integer 1–3600, default 300). Direct executable arguments are required. Tests are user-approved code execution, not a sandbox.
 - A package or integration test that checks multiple mandatory scenarios can declare `"required_cases": ["scenario-id", "another-id"]`. The list must be nonempty and contain unique IDs with the same syntax as test IDs. The runner emits exactly one plain line per required case after running its assertions: `BTS_CASE scenario-id passed`, `BTS_CASE scenario-id failed`, or `BTS_CASE scenario-id skipped`. Commands with this field pass only with exit 0 and exactly one `passed` per required ID. Missing, skipped, failed or duplicate cases and malformed marker lines block the corresponding gate. Other well-formed case IDs do not satisfy the requirement. Receipts retain `case_results` and `invalid_case_markers` from the full command log, even if the output preview no longer includes those lines. During RED, a command with required cases needs a nonzero exit and a reported failure for a required case, with no malformed or duplicate evidence. A valid RED may stop before other cases run. Commands without `required_cases` keep their existing exit-code behavior.
 
+## Saved planning documents
+
+`plan save --file MANIFEST --notes-file NOTES` validates the version-1 manifest and creates `.bts/plans/<id>/plan.md` plus `plan.json` in the original target checkout. NOTES is a nonempty UTF-8 planning investigation following [planning depth and delivery](planning-quality.md). The readable document is generated from every manifest field plus those notes. No new schema fields, configuration or run state are introduced.
+
+The JSON receipt contains `status: awaiting_approval`, absolute `document_path` and `manifest_path`, canonical `plan_sha256`, raw `document_sha256` and `package_order`. Saving is a write, not execution approval. Respect native Plan Mode restrictions. Storage is self-ignored, rejects symlinks/tracked planning files, preserves earlier versions and never stages source. `.bts/plans/` is reserved from package references/write paths and excluded from source snapshots. Do not delete these user-reviewable documents without instruction.
+
+Before execution, revalidate the linked manifest, compare its canonical hash and the document hash with the retained save receipt for the version the user approved, and use that exact manifest for `run start`. Neither validation nor saving assesses semantic completeness; that remains the planner/coordinator's responsibility.
+
 ## Review result
 
 ```json
